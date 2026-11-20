@@ -14,11 +14,11 @@ export default function HomeLanding() {
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-board-bg text-mets-navy">
       <main className="flex flex-1 flex-col items-center justify-center px-4 pb-20 pt-16 sm:px-6">
-        <div className="animate-fade-in flex w-full max-w-xl flex-col items-center text-center">
+        <div className="animate-fade-in flex w-full max-w-5xl flex-col items-center text-center">
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-mets-navy/45">
             Hitting Ops
           </p>
-          <h1 className="mt-2 font-display text-4xl tracking-[0.04em] text-mets-navy sm:text-5xl md:text-6xl">
+          <h1 className="mt-2 whitespace-nowrap font-display text-[clamp(1.35rem,4.2vw,2.75rem)] tracking-[0.04em] text-mets-navy">
             Academy Competition Tracker
           </h1>
 
