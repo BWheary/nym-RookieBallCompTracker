@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { useMemo, useState } from "react";
 import {
   champion,
   formatWeekLabel,
@@ -100,14 +101,18 @@ function PlayerRow({
   expanded,
   onToggle,
   highlightPillar,
+  scoreMode,
 }: {
   standing: StandingWithMovement;
   expanded: boolean;
   onToggle: () => void;
   highlightPillar: Pillar | "all";
+  scoreMode: Pillar | "all";
 }) {
   const move = movementLabel(standing.movement);
   const num = playerNumber(standing.playerId);
+  const displayScore =
+    scoreMode === "all" ? standing.total : standing.pillars[scoreMode];
 
   return (
     <li className="border-b border-mets-navy/8 last:border-b-0">
@@ -118,14 +123,14 @@ function PlayerRow({
         aria-controls={`trail-${standing.playerId}`}
         className="flex w-full items-start gap-3 px-1 py-3 text-left transition-colors hover:bg-mets-navy/[0.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mets-navy"
       >
-        <div className="flex w-8 shrink-0 flex-col items-center gap-1 pt-0.5">
+        <span className="flex w-8 shrink-0 flex-col items-center gap-1 pt-0.5">
           <span className="font-display text-lg leading-none text-mets-navy">
             {standing.rank}
           </span>
           <MovementGlyph movement={standing.movement} />
-        </div>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-baseline justify-between gap-2">
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="flex items-baseline justify-between gap-2">
             <span className="truncate font-medium text-mets-navy">
               {num != null && (
                 <span className="mr-1.5 text-mets-navy/40">#{num}</span>
@@ -133,10 +138,10 @@ function PlayerRow({
               {playerName(standing.playerId)}
             </span>
             <span className="font-display text-xl tabular-nums text-mets-navy">
-              {standing.total}
+              {displayScore}
             </span>
-          </div>
-          <div className="mt-1.5 flex flex-wrap gap-1.5">
+          </span>
+          <span className="mt-1.5 flex flex-wrap gap-1.5">
             {PILLAR_ORDER.map((pillar) => {
               const active =
                 highlightPillar === "all" || highlightPillar === pillar;
@@ -153,7 +158,7 @@ function PlayerRow({
                 </span>
               );
             })}
-          </div>
+          </span>
           <span
             className={`mt-2 inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${move.cls}`}
           >
@@ -162,7 +167,7 @@ function PlayerRow({
           <span className="mt-1 block text-[11px] text-mets-navy/40">
             {expanded ? "Hide movement trail" : "Show movement trail"}
           </span>
-        </div>
+        </span>
       </button>
       {expanded && (
         <div
@@ -185,12 +190,14 @@ function GroupColumn({
   expandedId,
   onToggle,
   highlightPillar,
+  scoreMode,
 }: {
   group: GroupId;
   rows: StandingWithMovement[];
   expandedId: string | null;
   onToggle: (id: string) => void;
   highlightPillar: Pillar | "all";
+  scoreMode: Pillar | "all";
 }) {
   return (
     <section className="min-w-0">
@@ -220,6 +227,7 @@ function GroupColumn({
               expanded={expandedId === s.playerId}
               onToggle={() => onToggle(s.playerId)}
               highlightPillar={highlightPillar}
+              scoreMode={scoreMode}
             />
           ))}
         </ul>
@@ -228,41 +236,44 @@ function GroupColumn({
   );
 }
 
-export default function CompetitionBoard() {
+type BoardMode = "groups" | Pillar;
+
+export default function CompetitionBoard({ mode }: { mode: BoardMode }) {
   const weekEnds = useMemo(() => listWeekEnds(competitionDays), []);
   const [weekEnd, setWeekEnd] = useState(
     () => weekEnds[weekEnds.length - 1] ?? "",
   );
-  const [pillarFilter, setPillarFilter] = useState<Pillar | "all">("all");
   const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  const highlightPillar: Pillar | "all" = mode === "groups" ? "all" : mode;
+  const title =
+    mode === "groups" ? "Active Groups" : PILLAR_LABELS[mode];
 
   const standings = useMemo(() => {
     if (!weekEnd) return [];
-    return standingsWithMovement(
+    const base = standingsWithMovement(
       players,
       competitionDays,
       playerDayPoints,
       weekEnd,
     );
-  }, [weekEnd]);
-
-  const filtered = useMemo(() => {
-    if (pillarFilter === "all") return standings;
-    return [...standings].sort(
-      (a, b) => b.pillars[pillarFilter] - a.pillars[pillarFilter],
-    );
-  }, [standings, pillarFilter]);
+    if (mode === "groups") return base;
+    return [...base]
+      .sort((a, b) => {
+        if (b.pillars[mode] !== a.pillars[mode]) {
+          return b.pillars[mode] - a.pillars[mode];
+        }
+        return a.rank - b.rank;
+      })
+      .map((row, index) => ({ ...row, rank: index + 1 }));
+  }, [weekEnd, mode]);
 
   const byGroup = (g: GroupId) =>
-    filtered
+    standings
       .filter((s) => s.group === g)
-      .sort((a, b) =>
-        pillarFilter === "all"
-          ? a.rank - b.rank
-          : b.pillars[pillarFilter] - a.pillars[pillarFilter],
-      );
+      .sort((a, b) => a.rank - b.rank);
 
-  const champ = champion(standings);
+  const champ = mode === "groups" ? champion(standings) : null;
   const champPlayer = champ ? playerName(champ.playerId) : null;
 
   const toggle = (id: string) =>
@@ -271,48 +282,29 @@ export default function CompetitionBoard() {
   return (
     <div className="relative min-h-screen overflow-x-hidden bg-board-bg text-mets-navy">
       <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-[480px] bg-[url('/stadium-bg.svg')] bg-top bg-no-repeat opacity-[0.45]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[320px] bg-[url('/stadium-bg.svg')] bg-top bg-no-repeat opacity-[0.35]"
         style={{ backgroundSize: "min(1200px, 110%) auto" }}
         aria-hidden
       />
       <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-[480px] bg-gradient-to-b from-transparent via-board-bg/50 to-board-bg"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[320px] bg-gradient-to-b from-transparent via-board-bg/50 to-board-bg"
         aria-hidden
       />
 
-      <main className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 sm:pt-16">
-        <div className="animate-fade-in mx-auto flex max-w-2xl flex-col items-center text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-mets-navy/45">
-            Hitting Ops
-          </p>
-          <h1 className="mt-2 font-display text-4xl tracking-[0.04em] text-mets-navy sm:text-5xl md:text-6xl">
-            Academy Competition Tracker
+      <main className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
+        <div className="animate-fade-in mb-8">
+          <Link
+            href="/"
+            className="text-sm font-medium text-mets-navy/55 transition-colors hover:text-mets-navy"
+          >
+            ← Academy Competition Tracker
+          </Link>
+          <h1 className="mt-3 font-display text-3xl tracking-wide text-mets-navy sm:text-4xl">
+            {title}
           </h1>
-          <p className="mt-3 max-w-md text-sm text-mets-navy/65 sm:text-base">
-            Damage, Decisions, Launch Quality, and Bat to Ball. Weekly points set
-            Group One, Two, and Three every Sunday.
-          </p>
-
-          <div className="mt-6 flex flex-wrap justify-center gap-2">
-            <PillButton
-              active={pillarFilter === "all"}
-              onClick={() => setPillarFilter("all")}
-            >
-              All pillars
-            </PillButton>
-            {PILLAR_ORDER.map((p) => (
-              <PillButton
-                key={p}
-                active={pillarFilter === p}
-                onClick={() => setPillarFilter(p)}
-              >
-                {PILLAR_LABELS[p]}
-              </PillButton>
-            ))}
-          </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-mets-navy/45">
               Competition week
@@ -333,7 +325,7 @@ export default function CompetitionBoard() {
             </select>
           </div>
 
-          {champ && champPlayer && (
+          {mode === "groups" && champ && champPlayer && (
             <div className="animate-fade-in border-l-2 border-mets-orange bg-white/60 px-4 py-3 text-left sm:text-right">
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-mets-orange">
                 Group One champion
@@ -353,7 +345,7 @@ export default function CompetitionBoard() {
             No competition results for this week yet. Points land after each
             competition day.
           </p>
-        ) : (
+        ) : mode === "groups" ? (
           <div className="mt-10 grid gap-10 lg:grid-cols-3">
             {([1, 2, 3] as GroupId[]).map((g) => (
               <GroupColumn
@@ -362,10 +354,24 @@ export default function CompetitionBoard() {
                 rows={byGroup(g)}
                 expandedId={expandedId}
                 onToggle={toggle}
-                highlightPillar={pillarFilter}
+                highlightPillar={highlightPillar}
+                scoreMode="all"
               />
             ))}
           </div>
+        ) : (
+          <ul className="mt-10 max-w-xl border-t border-mets-navy/10">
+            {standings.map((s) => (
+              <PlayerRow
+                key={s.playerId}
+                standing={s}
+                expanded={expandedId === s.playerId}
+                onToggle={() => toggle(s.playerId)}
+                highlightPillar={highlightPillar}
+                scoreMode={mode}
+              />
+            ))}
+          </ul>
         )}
 
         <p className="mt-14 text-center text-xs text-mets-navy/40">
@@ -375,29 +381,5 @@ export default function CompetitionBoard() {
         </p>
       </main>
     </div>
-  );
-}
-
-function PillButton({
-  children,
-  active,
-  onClick,
-}: {
-  children: ReactNode;
-  active: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`rounded-lg px-3 py-1.5 text-sm transition-colors ${
-        active
-          ? "bg-mets-navy text-white"
-          : "bg-mets-navy/8 text-mets-navy hover:bg-mets-navy/12"
-      }`}
-    >
-      {children}
-    </button>
   );
 }

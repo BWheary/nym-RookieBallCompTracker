@@ -1,5 +1,5 @@
-import CompetitionBoard from "@/components/CompetitionBoard";
+import HomeLanding from "@/components/HomeLanding";
 
 export default function Home() {
-  return <CompetitionBoard />;
+  return <HomeLanding />;
 }
