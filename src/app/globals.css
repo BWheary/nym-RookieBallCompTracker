@@ -82,75 +82,77 @@ body {
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  background: var(--board-bg);
+  background: #f4f6f8;
 }
 
 .atmosphere__travel {
   position: absolute;
-  inset: -20%;
+  inset: 0;
   transition:
     transform 1.25s cubic-bezier(0.4, 0, 0.2, 1),
     opacity 1.25s cubic-bezier(0.4, 0, 0.2, 1);
   will-change: transform, opacity;
 }
 
+/* Dominican: blue rests bottom-left; exits toward top-right */
 .atmosphere__travel--blue.is-active {
   opacity: 1;
-  transform: translate3d(-8%, 12%, 0);
+  transform: translate3d(0, 0, 0);
 }
 
 .atmosphere__travel--blue.is-exit {
   opacity: 0;
-  transform: translate3d(28%, -34%, 0);
+  transform: translate3d(42%, -46%, 0);
 }
 
+/* Saint Lucie: orange rests top-right; exits toward bottom-left */
 .atmosphere__travel--orange.is-active {
   opacity: 1;
-  transform: translate3d(10%, -14%, 0);
+  transform: translate3d(0, 0, 0);
 }
 
 .atmosphere__travel--orange.is-exit {
   opacity: 0;
-  transform: translate3d(-30%, 32%, 0);
+  transform: translate3d(-42%, 46%, 0);
 }
 
 .atmosphere__breathe {
   width: 100%;
   height: 100%;
-  animation: atmosphere-breathe 7.5s ease-in-out infinite;
+  animation: atmosphere-breathe 8s ease-in-out infinite;
   transform-origin: center;
 }
 
 .atmosphere__glow {
   position: absolute;
-  width: min(92vw, 920px);
-  height: min(92vw, 920px);
+  width: min(120vw, 1100px);
+  height: min(120vw, 1100px);
   border-radius: 50%;
-  filter: blur(72px);
-  opacity: 0.09;
+  filter: blur(48px);
+  opacity: 1;
 }
 
 .atmosphere__glow--blue {
-  left: -12%;
-  bottom: -18%;
+  left: -18%;
+  bottom: -22%;
   background: radial-gradient(
-    circle at center,
-    rgba(0, 45, 114, 0.55) 0%,
-    rgba(0, 75, 170, 0.22) 38%,
-    rgba(244, 246, 248, 0) 72%
+    circle at 40% 55%,
+    rgba(0, 70, 170, 0.22) 0%,
+    rgba(0, 45, 114, 0.12) 32%,
+    rgba(244, 246, 248, 0) 68%
   );
 }
 
 .atmosphere__glow--orange {
-  right: -14%;
+  right: -16%;
   top: -20%;
   left: auto;
   bottom: auto;
   background: radial-gradient(
-    circle at center,
-    rgba(255, 89, 16, 0.48) 0%,
-    rgba(255, 140, 70, 0.18) 40%,
-    rgba(244, 246, 248, 0) 72%
+    circle at 55% 40%,
+    rgba(255, 89, 16, 0.2) 0%,
+    rgba(255, 120, 50, 0.1) 34%,
+    rgba(244, 246, 248, 0) 68%
   );
 }
 
@@ -158,11 +160,9 @@ body {
   0%,
   100% {
     transform: scale(1);
-    opacity: 0.92;
   }
   50% {
-    transform: scale(1.045);
-    opacity: 1;
+    transform: scale(1.05);
   }
 }
 
