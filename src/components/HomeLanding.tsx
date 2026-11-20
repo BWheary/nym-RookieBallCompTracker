@@ -46,11 +46,12 @@ export default function HomeLanding() {
                   type="button"
                   onClick={() => setComplex(option.id)}
                   aria-pressed={selected}
-                  className={`bg-transparent text-sm tracking-wide transition-opacity sm:text-base ${
-                    selected
-                      ? "font-semibold text-[#002d72] opacity-100"
-                      : "font-normal text-[#002d72] opacity-30 hover:opacity-50"
-                  }`}
+                  className="cursor-pointer bg-transparent text-sm tracking-wide transition-[opacity,font-weight] duration-150 sm:text-base"
+                  style={{
+                    color: "#002d72",
+                    opacity: selected ? 1 : 0.28,
+                    fontWeight: selected ? 600 : 400,
+                  }}
                 >
                   {option.label}
                 </button>

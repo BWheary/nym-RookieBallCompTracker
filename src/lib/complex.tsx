@@ -28,16 +28,24 @@ export function ComplexProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (isComplexId(stored)) {
-      setComplexState(stored);
+    try {
+      const stored = window.localStorage.getItem(STORAGE_KEY);
+      if (isComplexId(stored)) {
+        setComplexState(stored);
+      }
+    } catch {
+      // ignore storage errors in restricted browsers
     }
     setReady(true);
   }, []);
 
   const setComplex = (id: ComplexId) => {
     setComplexState(id);
-    window.localStorage.setItem(STORAGE_KEY, id);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, id);
+    } catch {
+      // selection still updates in-memory if storage is blocked
+    }
   };
 
   return (
