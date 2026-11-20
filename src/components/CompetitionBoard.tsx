@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useComplex } from "@/lib/complex";
 import {
   champion,
   formatWeekLabel,
@@ -9,8 +10,14 @@ import {
   PILLAR_ORDER,
   standingsWithMovement,
 } from "@/lib/scoring";
-import { competitionDays, playerDayPoints, players } from "@/lib/seed";
 import {
+  competitionDays,
+  playerDayPoints,
+  players,
+  playersForComplex,
+} from "@/lib/seed";
+import {
+  COMPLEX_LABELS,
   GROUP_LABELS,
   PILLAR_LABELS,
   PILLAR_SHORT,
@@ -239,11 +246,17 @@ function GroupColumn({
 type BoardMode = "groups" | Pillar;
 
 export default function CompetitionBoard({ mode }: { mode: BoardMode }) {
+  const { complex } = useComplex();
+  const roster = useMemo(() => playersForComplex(complex), [complex]);
   const weekEnds = useMemo(() => listWeekEnds(competitionDays), []);
   const [weekEnd, setWeekEnd] = useState(
     () => weekEnds[weekEnds.length - 1] ?? "",
   );
   const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setExpandedId(null);
+  }, [complex]);
 
   const highlightPillar: Pillar | "all" = mode === "groups" ? "all" : mode;
   const title =
@@ -252,7 +265,7 @@ export default function CompetitionBoard({ mode }: { mode: BoardMode }) {
   const standings = useMemo(() => {
     if (!weekEnd) return [];
     const base = standingsWithMovement(
-      players,
+      roster,
       competitionDays,
       playerDayPoints,
       weekEnd,
@@ -266,7 +279,7 @@ export default function CompetitionBoard({ mode }: { mode: BoardMode }) {
         return a.rank - b.rank;
       })
       .map((row, index) => ({ ...row, rank: index + 1 }));
-  }, [weekEnd, mode]);
+  }, [weekEnd, mode, roster]);
 
   const byGroup = (g: GroupId) =>
     standings
@@ -289,7 +302,10 @@ export default function CompetitionBoard({ mode }: { mode: BoardMode }) {
           >
             ← Rookie Ball Competition Tracker
           </Link>
-          <h1 className="mt-3 font-display text-3xl tracking-wide text-mets-navy sm:text-4xl">
+          <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-mets-navy/45">
+            {COMPLEX_LABELS[complex]}
+          </p>
+          <h1 className="mt-1 font-display text-3xl tracking-wide text-mets-navy sm:text-4xl">
             {title}
           </h1>
         </div>

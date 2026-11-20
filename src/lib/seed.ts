@@ -1,22 +1,43 @@
-import type { CompetitionDay, Player, PlayerDayPoints, Pillar } from "./types";
+import type {
+  CompetitionDay,
+  ComplexId,
+  Player,
+  PlayerDayPoints,
+  Pillar,
+} from "./types";
 
 export const players: Player[] = [
-  { id: "p01", name: "Alvarez, J.", number: 2 },
-  { id: "p02", name: "Bennett, C.", number: 7 },
-  { id: "p03", name: "Cruz, M.", number: 11 },
-  { id: "p04", name: "Diaz, R.", number: 14 },
-  { id: "p05", name: "Ellis, T.", number: 18 },
-  { id: "p06", name: "Foster, K.", number: 21 },
-  { id: "p07", name: "Garcia, L.", number: 24 },
-  { id: "p08", name: "Hayes, P.", number: 27 },
-  { id: "p09", name: "Ibarra, S.", number: 31 },
-  { id: "p10", name: "Jenkins, A.", number: 33 },
-  { id: "p11", name: "Kim, D.", number: 36 },
-  { id: "p12", name: "Lopez, N.", number: 41 },
-  { id: "p13", name: "Morales, E.", number: 44 },
-  { id: "p14", name: "Nguyen, V.", number: 48 },
-  { id: "p15", name: "Ortiz, B.", number: 52 },
+  // Dominican Academy
+  { id: "da01", name: "Alvarez, J.", number: 2, complex: "dominican" },
+  { id: "da02", name: "Bennett, C.", number: 7, complex: "dominican" },
+  { id: "da03", name: "Cruz, M.", number: 11, complex: "dominican" },
+  { id: "da04", name: "Diaz, R.", number: 14, complex: "dominican" },
+  { id: "da05", name: "Ellis, T.", number: 18, complex: "dominican" },
+  { id: "da06", name: "Foster, K.", number: 21, complex: "dominican" },
+  { id: "da07", name: "Garcia, L.", number: 24, complex: "dominican" },
+  { id: "da08", name: "Hayes, P.", number: 27, complex: "dominican" },
+  { id: "da09", name: "Ibarra, S.", number: 31, complex: "dominican" },
+  { id: "da10", name: "Jenkins, A.", number: 33, complex: "dominican" },
+  { id: "da11", name: "Kim, D.", number: 36, complex: "dominican" },
+  { id: "da12", name: "Lopez, N.", number: 41, complex: "dominican" },
+  // Saint Lucie Complex
+  { id: "sl01", name: "Morales, E.", number: 4, complex: "stLucie" },
+  { id: "sl02", name: "Nguyen, V.", number: 8, complex: "stLucie" },
+  { id: "sl03", name: "Ortiz, B.", number: 12, complex: "stLucie" },
+  { id: "sl04", name: "Perez, A.", number: 15, complex: "stLucie" },
+  { id: "sl05", name: "Quinn, J.", number: 19, complex: "stLucie" },
+  { id: "sl06", name: "Rivera, C.", number: 22, complex: "stLucie" },
+  { id: "sl07", name: "Santos, M.", number: 26, complex: "stLucie" },
+  { id: "sl08", name: "Torres, D.", number: 29, complex: "stLucie" },
+  { id: "sl09", name: "Urena, F.", number: 34, complex: "stLucie" },
+  { id: "sl10", name: "Vargas, H.", number: 38, complex: "stLucie" },
+  { id: "sl11", name: "Walsh, K.", number: 42, complex: "stLucie" },
+  { id: "sl12", name: "Young, P.", number: 47, complex: "stLucie" },
 ];
+
+export function playersForComplex(complex: ComplexId): Player[] {
+  return players.filter((p) => p.complex === complex);
+}
 
 const pillarMeta: Record<
   Pillar,
@@ -67,18 +88,21 @@ export const competitionDays: CompetitionDay[] = (
   })),
 );
 
-/** Deterministic-ish seed points so standings shift week to week. */
+/** Deterministic seed points so standings shift week to week within each complex. */
 function pointsFor(
   playerIndex: number,
   weekIndex: number,
   pillarIndex: number,
+  complexOffset: number,
 ): number {
-  const base = [9, 8, 7, 7, 6, 6, 5, 5, 4, 4, 3, 3, 2, 2, 1][playerIndex] ?? 1;
-  const wave = ((playerIndex * 3 + weekIndex * 5 + pillarIndex * 2) % 7) - 3;
+  const base = [9, 8, 7, 7, 6, 6, 5, 5, 4, 4, 3, 3][playerIndex] ?? 1;
+  const wave =
+    ((playerIndex * 3 + weekIndex * 5 + pillarIndex * 2 + complexOffset) % 7) -
+    3;
   const surge =
-    weekIndex === 2 && playerIndex >= 10
+    weekIndex === 2 && playerIndex >= 8
       ? 4
-      : weekIndex === 1 && playerIndex <= 4
+      : weekIndex === 1 && playerIndex <= 3
         ? -2
         : 0;
   return Math.max(0, base + wave + surge);
@@ -86,14 +110,20 @@ function pointsFor(
 
 export const playerDayPoints: PlayerDayPoints[] = competitionDays.flatMap(
   (day) => {
-    const weekIndex = Number(day.id.split("-").pop()?.replace("w", "") ?? "1") - 1;
+    const weekIndex =
+      Number(day.id.split("-").pop()?.replace("w", "") ?? "1") - 1;
     const pillarIndex = (
       ["damage", "decisions", "launchQuality", "batToBall"] as Pillar[]
     ).indexOf(day.pillar);
-    return players.map((p, i) => ({
-      playerId: p.id,
-      competitionDayId: day.id,
-      points: pointsFor(i, weekIndex, pillarIndex),
-    }));
+
+    return (["dominican", "stLucie"] as ComplexId[]).flatMap((complex) => {
+      const roster = playersForComplex(complex);
+      const offset = complex === "dominican" ? 0 : 4;
+      return roster.map((p, i) => ({
+        playerId: p.id,
+        competitionDayId: day.id,
+        points: pointsFor(i, weekIndex, pillarIndex, offset),
+      }));
+    });
   },
 );

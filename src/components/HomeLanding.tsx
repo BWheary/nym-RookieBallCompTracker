@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useComplex } from "@/lib/complex";
 import { PILLAR_ORDER } from "@/lib/scoring";
-import { PILLAR_LABELS, type Pillar } from "@/lib/types";
+import { COMPLEX_OPTIONS, PILLAR_LABELS, type Pillar } from "@/lib/types";
 
 const HOME_ACTIONS: { href: string; label: string }[] = [
   ...PILLAR_ORDER.map((pillar: Pillar) => ({
@@ -14,15 +14,8 @@ const HOME_ACTIONS: { href: string; label: string }[] = [
   { href: "/groups", label: "Active Groups" },
 ];
 
-type Complex = "dominican" | "stLucie";
-
-const COMPLEX_OPTIONS: { id: Complex; label: string }[] = [
-  { id: "dominican", label: "Dominican Academy" },
-  { id: "stLucie", label: "Saint Lucie Complex" },
-];
-
 export default function HomeLanding() {
-  const [complex, setComplex] = useState<Complex>("dominican");
+  const { complex, setComplex } = useComplex();
 
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-board-bg text-mets-navy">
@@ -43,7 +36,7 @@ export default function HomeLanding() {
           <div
             role="group"
             aria-label="Complex"
-            className="mt-4 flex items-center gap-4 sm:gap-6"
+            className="mt-5 flex items-center gap-2 sm:gap-3"
           >
             {COMPLEX_OPTIONS.map((option) => {
               const selected = complex === option.id;
@@ -53,10 +46,10 @@ export default function HomeLanding() {
                   type="button"
                   onClick={() => setComplex(option.id)}
                   aria-pressed={selected}
-                  className={`text-sm tracking-wide transition-colors sm:text-base ${
+                  className={`rounded-full px-4 py-1.5 text-sm tracking-wide transition-all sm:text-base ${
                     selected
-                      ? "font-medium text-mets-navy"
-                      : "font-normal text-mets-navy/35 hover:text-mets-navy/55"
+                      ? "bg-mets-navy font-semibold text-white shadow-sm"
+                      : "bg-transparent font-normal text-mets-navy/35 hover:text-mets-navy/60"
                   }`}
                 >
                   {option.label}

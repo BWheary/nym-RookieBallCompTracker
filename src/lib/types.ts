@@ -2,11 +2,24 @@ export type Pillar = "damage" | "decisions" | "launchQuality" | "batToBall";
 
 export type GroupId = 1 | 2 | 3;
 
+export type ComplexId = "dominican" | "stLucie";
+
 export type Player = {
   id: string;
   name: string;
   number?: number;
+  complex: ComplexId;
 };
+
+export const COMPLEX_LABELS: Record<ComplexId, string> = {
+  dominican: "Dominican Academy",
+  stLucie: "Saint Lucie Complex",
+};
+
+export const COMPLEX_OPTIONS: { id: ComplexId; label: string }[] = [
+  { id: "dominican", label: COMPLEX_LABELS.dominican },
+  { id: "stLucie", label: COMPLEX_LABELS.stLucie },
+];
 
 export type CompetitionDay = {
   id: string;
