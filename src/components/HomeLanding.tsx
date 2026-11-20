@@ -1,18 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import CompetitionNav from "@/components/CompetitionNav";
 import ComplexToggle from "@/components/ComplexToggle";
-import { PILLAR_ORDER } from "@/lib/scoring";
-import { PILLAR_LABELS, type Pillar } from "@/lib/types";
-
-const HOME_ACTIONS: { href: string; label: string }[] = [
-  ...PILLAR_ORDER.map((pillar: Pillar) => ({
-    href: `/pillars/${pillar}`,
-    label: PILLAR_LABELS[pillar],
-  })),
-  { href: "/groups", label: "Active Groups" },
-];
 
 export default function HomeLanding() {
   return (
@@ -34,20 +24,7 @@ export default function HomeLanding() {
 
           <ComplexToggle />
 
-          <nav
-            aria-label="Competition pillars"
-            className="mt-8 flex flex-wrap justify-center gap-2"
-          >
-            {HOME_ACTIONS.map((action) => (
-              <Link
-                key={action.href}
-                href={action.href}
-                className="rounded-lg bg-mets-navy/8 px-3.5 py-2 text-sm font-medium text-mets-navy transition-colors hover:bg-mets-navy hover:text-white"
-              >
-                {action.label}
-              </Link>
-            ))}
-          </nav>
+          <CompetitionNav />
         </div>
       </main>
     </div>
