@@ -66,27 +66,33 @@ export default function CompetitionNav() {
     <nav
       ref={navRef}
       aria-label="Competition pillars"
-      className="competition-nav mt-8 max-w-full"
+      className="relative mt-8 w-full max-w-full overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       onMouseLeave={() => setActiveIndex(null)}
     >
-      <div className="competition-nav__track">
+      <div className="relative mx-auto flex w-max min-w-full items-center justify-center gap-0 px-1 pb-3 pt-1">
         {HOME_ACTIONS.map((action, index) => {
           const isActive = activeIndex === index;
           return (
-            <span key={action.href} className="competition-nav__item">
+            <div key={action.href} className="flex items-center">
               {index > 0 && (
-                <span className="competition-nav__divider" aria-hidden="true" />
+                <span
+                  aria-hidden="true"
+                  className="mx-5 h-3.5 w-px shrink-0 bg-[#002d72]/15 sm:mx-6"
+                />
               )}
               <Link
                 ref={(el) => {
                   itemRefs.current[index] = el;
                 }}
                 href={action.href}
-                className={`competition-nav__link${isActive ? " is-active" : ""}`}
+                className={`relative whitespace-nowrap px-1 py-0.5 text-[0.95rem] tracking-[0.01em] no-underline transition-[color,font-weight] duration-200 ease-out focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0046aa]/50 motion-reduce:transition-none ${
+                  isActive
+                    ? "font-semibold text-[#0046aa]"
+                    : "font-medium text-[#002d72] hover:font-semibold hover:text-[#0046aa]"
+                }`}
                 onMouseEnter={() => setActiveIndex(index)}
                 onFocus={() => setActiveIndex(index)}
                 onBlur={() => {
-                  // Clear only if focus leaves the nav entirely
                   requestAnimationFrame(() => {
                     const nav = navRef.current;
                     if (!nav?.contains(document.activeElement)) {
@@ -97,16 +103,21 @@ export default function CompetitionNav() {
               >
                 {action.label}
               </Link>
-            </span>
+            </div>
           );
         })}
+
         <span
-          className={`competition-nav__underline${underline.visible ? " is-visible" : ""}`}
-          style={{
-            transform: `translateX(${underline.left}px)`,
-            width: underline.width,
-          }}
           aria-hidden="true"
+          className={`pointer-events-none absolute bottom-0 left-0 h-[2px] rounded-full bg-[#0046aa] motion-reduce:transition-none ${
+            underline.visible ? "opacity-100" : "opacity-0"
+          }`}
+          style={{
+            width: underline.width,
+            transform: `translateX(${underline.left}px)`,
+            transition:
+              "transform 220ms cubic-bezier(0.4, 0, 0.2, 1), width 220ms cubic-bezier(0.4, 0, 0.2, 1), opacity 180ms ease-out",
+          }}
         />
       </div>
     </nav>
