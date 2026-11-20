@@ -12,11 +12,11 @@ import { PILLAR_ORDER } from "@/lib/scoring";
 import { PILLAR_LABELS, type Pillar } from "@/lib/types";
 
 const HOME_ACTIONS: { href: string; label: string }[] = [
+  { href: "/groups", label: "Active Groups" },
   ...PILLAR_ORDER.map((pillar: Pillar) => ({
     href: `/pillars/${pillar}`,
     label: PILLAR_LABELS[pillar],
   })),
-  { href: "/groups", label: "Active Groups" },
 ];
 
 type Underline = { left: number; width: number; visible: boolean };
