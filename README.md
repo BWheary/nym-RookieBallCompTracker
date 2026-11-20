@@ -6,10 +6,14 @@ Practice results matter. Players compete across four pillars — **Damage**, **D
 
 ## What’s in v1
 
-- Player leaderboard with three competitive groups
+- Home complex toggle: **Dominican Academy** vs **Saint Lucie Complex**
+- Player leaderboard with three competitive groups (scoped to the selected complex)
 - Pillar breakdown and weekly week selector
 - Promotion / relegation indicators and a short Sunday trail per player
 - Seeded sample roster and three weeks of results (coach entry comes next)
+
+Complex selection is app-wide. Future coach-entered rosters, points, and Sunday
+group assignments must store a `complex` / `complexId` and follow the active toggle.
 
 ## Run locally
 

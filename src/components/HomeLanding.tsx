@@ -2,9 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useComplex } from "@/lib/complex";
+import ComplexToggle from "@/components/ComplexToggle";
 import { PILLAR_ORDER } from "@/lib/scoring";
-import { COMPLEX_OPTIONS, PILLAR_LABELS, type Pillar } from "@/lib/types";
+import { PILLAR_LABELS, type Pillar } from "@/lib/types";
 
 const HOME_ACTIONS: { href: string; label: string }[] = [
   ...PILLAR_ORDER.map((pillar: Pillar) => ({
@@ -15,12 +15,10 @@ const HOME_ACTIONS: { href: string; label: string }[] = [
 ];
 
 export default function HomeLanding() {
-  const { complex, setComplex } = useComplex();
-
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-board-bg text-mets-navy">
       <main className="flex flex-1 flex-col items-center justify-center px-4 pb-20 pt-16 sm:px-6">
-        <div className="animate-fade-in flex w-full max-w-5xl flex-col items-center text-center">
+        <div className="flex w-full max-w-5xl flex-col items-center text-center">
           <Image
             src="/mets-ny.png"
             alt="New York Mets"
@@ -33,31 +31,7 @@ export default function HomeLanding() {
             Rookie Ball Competition Tracker
           </h1>
 
-          <div
-            role="group"
-            aria-label="Complex"
-            className="mt-5 flex items-center gap-5 sm:gap-8"
-          >
-            {COMPLEX_OPTIONS.map((option) => {
-              const selected = complex === option.id;
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  onClick={() => setComplex(option.id)}
-                  aria-pressed={selected}
-                  className="cursor-pointer bg-transparent text-sm tracking-wide transition-[opacity,font-weight] duration-150 sm:text-base"
-                  style={{
-                    color: "#002d72",
-                    opacity: selected ? 1 : 0.28,
-                    fontWeight: selected ? 600 : 400,
-                  }}
-                >
-                  {option.label}
-                </button>
-              );
-            })}
-          </div>
+          <ComplexToggle />
 
           <nav
             aria-label="Competition pillars"

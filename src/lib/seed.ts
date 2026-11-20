@@ -123,6 +123,7 @@ export const playerDayPoints: PlayerDayPoints[] = competitionDays.flatMap(
         playerId: p.id,
         competitionDayId: day.id,
         points: pointsFor(i, weekIndex, pillarIndex, offset),
+        complex,
       }));
     });
   },

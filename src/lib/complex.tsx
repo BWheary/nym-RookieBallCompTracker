@@ -2,56 +2,50 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
   type ReactNode,
 } from "react";
 import type { ComplexId } from "./types";
-
-const STORAGE_KEY = "rbct-complex";
+import {
+  DEFAULT_COMPLEX,
+  readStoredComplex,
+  writeStoredComplex,
+} from "./complex-store";
 
 type ComplexContextValue = {
   complex: ComplexId;
   setComplex: (id: ComplexId) => void;
-  ready: boolean;
 };
 
 const ComplexContext = createContext<ComplexContextValue | null>(null);
 
-function isComplexId(value: string | null): value is ComplexId {
-  return value === "dominican" || value === "stLucie";
-}
-
+/**
+ * Active complex selection. Rosters, group boards, and future coach inputs
+ * are filtered by this value via player.complex / result.complex.
+ */
 export function ComplexProvider({ children }: { children: ReactNode }) {
-  const [complex, setComplexState] = useState<ComplexId>("dominican");
-  const [ready, setReady] = useState(false);
+  const [complex, setComplexState] = useState<ComplexId>(DEFAULT_COMPLEX);
 
   useEffect(() => {
-    try {
-      const stored = window.localStorage.getItem(STORAGE_KEY);
-      if (isComplexId(stored)) {
-        setComplexState(stored);
-      }
-    } catch {
-      // ignore storage errors in restricted browsers
-    }
-    setReady(true);
+    setComplexState(readStoredComplex());
   }, []);
 
-  const setComplex = (id: ComplexId) => {
+  const setComplex = useCallback((id: ComplexId) => {
     setComplexState(id);
-    try {
-      window.localStorage.setItem(STORAGE_KEY, id);
-    } catch {
-      // selection still updates in-memory if storage is blocked
-    }
-  };
+    writeStoredComplex(id);
+  }, []);
+
+  const value = useMemo(
+    () => ({ complex, setComplex }),
+    [complex, setComplex],
+  );
 
   return (
-    <ComplexContext.Provider value={{ complex, setComplex, ready }}>
-      {children}
-    </ComplexContext.Provider>
+    <ComplexContext.Provider value={value}>{children}</ComplexContext.Provider>
   );
 }
 
