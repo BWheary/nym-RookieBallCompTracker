@@ -16,7 +16,7 @@ const HOME_ACTIONS: { href: string; label: string }[] = [
 
 export default function HomeLanding() {
   return (
-    <div className="flex min-h-screen flex-col overflow-x-hidden bg-board-bg text-mets-navy">
+    <div className="flex min-h-screen flex-col overflow-x-hidden bg-transparent text-mets-navy">
       <main className="flex flex-1 flex-col items-center justify-center px-4 pb-20 pt-16 sm:px-6">
         <div className="flex w-full max-w-5xl flex-col items-center text-center">
           <Image

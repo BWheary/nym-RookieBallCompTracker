@@ -293,8 +293,8 @@ export default function CompetitionBoard({ mode }: { mode: BoardMode }) {
     setExpandedId((prev) => (prev === id ? null : id));
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-board-bg text-mets-navy">
-      <main className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
+    <div className="min-h-screen overflow-x-hidden bg-transparent text-mets-navy">
+      <main className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
         <div className="animate-fade-in mb-8">
           <Link
             href="/"

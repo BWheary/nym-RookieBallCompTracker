@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Barlow_Condensed, Manrope } from "next/font/google";
+import AtmosphericBackground from "@/components/AtmosphericBackground";
 import { ComplexProvider } from "@/lib/complex";
 import "./globals.css";
 
@@ -27,8 +28,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${display.variable} ${body.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col font-sans">
-        <ComplexProvider>{children}</ComplexProvider>
+      <body className="relative min-h-full flex flex-col font-sans">
+        <ComplexProvider>
+          <AtmosphericBackground />
+          <div className="relative z-10 flex min-h-full flex-1 flex-col">
+            {children}
+          </div>
+        </ComplexProvider>
       </body>
     </html>
   );
