@@ -20,12 +20,13 @@ export default function HomeLanding() {
       <main className="flex flex-1 flex-col items-center justify-center px-4 pb-20 pt-16 sm:px-6">
         <div className="flex w-full max-w-5xl flex-col items-center text-center">
           <Image
-            src="/mets-ny.png"
+            src="/mets-ny-mark.png"
             alt="New York Mets"
             width={56}
             height={56}
-            className="mb-3 h-12 w-12 opacity-80 sm:h-14 sm:w-14"
+            className="mb-3 h-12 w-12 sm:h-14 sm:w-14"
             priority
+            unoptimized
           />
           <h1 className="whitespace-nowrap font-display text-[clamp(1.2rem,3.8vw,2.5rem)] tracking-[0.04em] text-mets-navy">
             Rookie Ball Competition Tracker
