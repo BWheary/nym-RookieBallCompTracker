@@ -1,0 +1,61 @@
+export type Pillar = "damage" | "decisions" | "launchQuality" | "batToBall";
+
+export type GroupId = 1 | 2 | 3;
+
+export type Player = {
+  id: string;
+  name: string;
+  number?: number;
+};
+
+export type CompetitionDay = {
+  id: string;
+  date: string; // YYYY-MM-DD
+  pillar: Pillar;
+  label: string;
+};
+
+export type PlayerDayPoints = {
+  playerId: string;
+  competitionDayId: string;
+  points: number;
+};
+
+export type PillarTotals = Record<Pillar, number>;
+
+export type WeeklyStanding = {
+  playerId: string;
+  weekEndSunday: string;
+  pillars: PillarTotals;
+  total: number;
+  rank: number;
+  group: GroupId;
+};
+
+export type Movement = "promoted" | "relegated" | "held" | "new";
+
+export type StandingWithMovement = WeeklyStanding & {
+  movement: Movement;
+  previousGroup: GroupId | null;
+  trail: GroupId[];
+};
+
+export const PILLAR_LABELS: Record<Pillar, string> = {
+  damage: "Damage",
+  decisions: "Decisions",
+  launchQuality: "Launch Quality",
+  batToBall: "Bat to Ball",
+};
+
+export const PILLAR_SHORT: Record<Pillar, string> = {
+  damage: "DMG",
+  decisions: "DEC",
+  launchQuality: "LQ",
+  batToBall: "B2B",
+};
+
+export const GROUP_LABELS: Record<GroupId, string> = {
+  1: "Group One",
+  2: "Group Two",
+  3: "Group Three",
+};
