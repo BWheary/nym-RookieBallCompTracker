@@ -36,7 +36,7 @@ export default function HomeLanding() {
           <div
             role="group"
             aria-label="Complex"
-            className="mt-5 flex items-center gap-2 sm:gap-3"
+            className="mt-5 flex items-center gap-5 sm:gap-8"
           >
             {COMPLEX_OPTIONS.map((option) => {
               const selected = complex === option.id;
@@ -46,10 +46,10 @@ export default function HomeLanding() {
                   type="button"
                   onClick={() => setComplex(option.id)}
                   aria-pressed={selected}
-                  className={`rounded-full px-4 py-1.5 text-sm tracking-wide transition-all sm:text-base ${
+                  className={`bg-transparent text-sm tracking-wide transition-opacity sm:text-base ${
                     selected
-                      ? "bg-mets-navy font-semibold text-white shadow-sm"
-                      : "bg-transparent font-normal text-mets-navy/35 hover:text-mets-navy/60"
+                      ? "font-semibold text-[#002d72] opacity-100"
+                      : "font-normal text-[#002d72] opacity-30 hover:opacity-50"
                   }`}
                 >
                   {option.label}
