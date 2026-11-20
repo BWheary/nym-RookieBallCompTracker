@@ -287,7 +287,7 @@ export default function CompetitionBoard({ mode }: { mode: BoardMode }) {
             href="/"
             className="text-sm font-medium text-mets-navy/55 transition-colors hover:text-mets-navy"
           >
-            ← Academy Competition Tracker
+            ← Rookie Ball Competition Tracker
           </Link>
           <h1 className="mt-3 font-display text-3xl tracking-wide text-mets-navy sm:text-4xl">
             {title}

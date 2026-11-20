@@ -1,4 +1,4 @@
-# Academy Competition Tracker
+# Rookie Ball Competition Tracker
 
 Player-facing weekly hitting competition leaderboard for academy Hitting Ops.
 
