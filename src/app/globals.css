@@ -5,7 +5,7 @@
   --foreground: #002d72;
   --mets-navy: #002d72;
   --mets-orange: #ff5910;
-  --crosshair-bg: #f4f6f8;
+  --board-bg: #f4f6f8;
 }
 
 @theme inline {
@@ -13,7 +13,7 @@
   --color-foreground: var(--foreground);
   --color-mets-navy: var(--mets-navy);
   --color-mets-orange: var(--mets-orange);
-  --color-crosshair-bg: var(--crosshair-bg);
+  --color-board-bg: var(--board-bg);
   --font-sans: var(--font-body);
   --font-display: var(--font-display);
 }

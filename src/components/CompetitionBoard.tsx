@@ -160,7 +160,7 @@ function PlayerRow({
         </div>
       </button>
       {expanded && (
-        <div className="animate-fade-in border-t border-mets-navy/5 bg-mets-navy/[0.02] px-3 py-3 mb-2">
+        <div className="mb-2 animate-fade-in border-t border-mets-navy/5 bg-mets-navy/[0.02] px-3 py-3">
           <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-mets-navy/50">
             How recent results moved you
           </p>
@@ -271,60 +271,52 @@ export default function CompetitionBoard() {
     setExpandedId((prev) => (prev === id ? null : id));
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-crosshair-bg text-mets-navy">
+    <div className="relative min-h-screen overflow-x-hidden bg-board-bg text-mets-navy">
       <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-[url('/stadium-bg.svg')] bg-top bg-no-repeat opacity-[0.55]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[480px] bg-[url('/stadium-bg.svg')] bg-top bg-no-repeat opacity-[0.45]"
         style={{ backgroundSize: "min(1200px, 110%) auto" }}
         aria-hidden
       />
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[520px] bg-gradient-to-b from-transparent via-crosshair-bg/40 to-crosshair-bg" aria-hidden />
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-[480px] bg-gradient-to-b from-transparent via-board-bg/50 to-board-bg"
+        aria-hidden
+      />
 
-      <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-4 pb-2 pt-5 sm:px-6">
-        <button
-          type="button"
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-mets-navy/20 text-mets-navy/70"
-          aria-label="Appearance"
-          title="Light board"
-        >
-          <MoonIcon />
-        </button>
-        <nav className="flex items-center gap-5 text-sm font-medium text-mets-navy/80">
-          <span className="hidden cursor-default sm:inline">Schedule</span>
-          <span className="relative font-semibold text-mets-navy">
-            Leaderboards
-            <span className="absolute -right-2.5 top-0.5 h-1.5 w-1.5 rounded-full bg-mets-navy" />
-          </span>
-          <span className="hidden cursor-default sm:inline">Highlights</span>
-        </nav>
+      <header className="relative z-10 mx-auto flex max-w-6xl items-baseline justify-between gap-4 px-4 pt-6 sm:px-6">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-mets-navy/45">
+            Hitting Ops
+          </p>
+          <p className="text-sm font-medium text-mets-navy/70">
+            Academy competition board
+          </p>
+        </div>
+        <p className="text-right text-xs text-mets-navy/45 sm:text-sm">
+          Results matter · Sunday regroup
+        </p>
       </header>
 
-      <main className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12">
-        <div className="mx-auto flex max-w-xl flex-col items-center text-center animate-fade-in">
-          <div className="flex items-center gap-3">
-            <NyMark />
-            <h1 className="font-display text-4xl tracking-[0.04em] text-mets-navy sm:text-5xl md:text-6xl">
-              CROSSHAIR_
-            </h1>
-          </div>
-          <p className="mt-3 max-w-md text-sm text-mets-navy/65 sm:text-base">
-            Weekly hitting competitions across Damage, Decisions, Launch Quality,
-            and Bat to Ball — results set your group every Sunday.
+      <main className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
+        <div className="animate-fade-in max-w-2xl">
+          <h1 className="font-display text-4xl tracking-[0.04em] text-mets-navy sm:text-5xl md:text-6xl">
+            Competition Board
+          </h1>
+          <p className="mt-3 max-w-lg text-sm text-mets-navy/65 sm:text-base">
+            Damage, Decisions, Launch Quality, and Bat to Ball. Weekly points set
+            Group One, Two, and Three every Sunday.
           </p>
 
-          <label className="relative mt-8 w-full">
-            <span className="sr-only">Search leaderboards</span>
-            <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-mets-navy/50">
-              <ChartIcon />
-            </span>
+          <label className="relative mt-8 block max-w-md">
+            <span className="sr-only">Find a player</span>
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Check Leaderboards"
-              className="w-full rounded-full border border-mets-navy bg-white/80 py-3.5 pl-11 pr-4 text-base text-mets-navy shadow-sm placeholder:text-mets-navy/40 focus:outline-none focus:ring-2 focus:ring-mets-navy/30"
+              placeholder="Find a player"
+              className="w-full rounded-full border border-mets-navy bg-white/80 py-3 pl-4 pr-4 text-base text-mets-navy shadow-sm placeholder:text-mets-navy/40 focus:outline-none focus:ring-2 focus:ring-mets-navy/30"
             />
           </label>
 
-          <div className="mt-4 flex flex-wrap justify-center gap-2">
+          <div className="mt-4 flex flex-wrap gap-2">
             <PillButton
               active={pillarFilter === "all"}
               onClick={() => setPillarFilter("all")}
@@ -365,7 +357,7 @@ export default function CompetitionBoard() {
           </div>
 
           {champ && champPlayer && (
-            <div className="animate-fade-in rounded-xl border border-mets-navy/15 bg-white/70 px-4 py-3 text-left shadow-sm backdrop-blur-sm sm:text-right">
+            <div className="animate-fade-in border-l-2 border-mets-orange bg-white/60 px-4 py-3 text-left sm:text-right">
               <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-mets-orange">
                 Group One champion
               </p>
@@ -430,62 +422,5 @@ function PillButton({
     >
       {children}
     </button>
-  );
-}
-
-function MoonIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path
-        d="M21 14.5A8.5 8.5 0 1 1 9.5 3 7 7 0 0 0 21 14.5Z"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function ChartIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
-      <path
-        d="M4 19V5M4 19h16"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-      />
-      <path
-        d="M8 16v-5M12 16V8M16 16v-3"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
-function NyMark() {
-  return (
-    <svg
-      width="52"
-      height="44"
-      viewBox="0 0 64 54"
-      className="text-mets-navy"
-      aria-hidden
-    >
-      <text
-        x="32"
-        y="38"
-        textAnchor="middle"
-        fill="currentColor"
-        fontFamily="var(--font-display), Impact, sans-serif"
-        fontSize="36"
-        fontWeight="700"
-        letterSpacing="-1"
-      >
-        NY
-      </text>
-    </svg>
   );
 }

@@ -15,7 +15,7 @@ const body = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "CROSSHAIR_ Competition Board",
+  title: "Hitting Ops Competition Board",
   description:
     "Player-facing weekly hitting competition leaderboard — Damage, Decisions, Launch Quality, Bat to Ball.",
 };

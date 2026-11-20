@@ -1,4 +1,4 @@
-# CROSSHAIR_ Competition Board
+# Hitting Ops Competition Board
 
 Player-facing weekly hitting competition leaderboard for academy Hitting Ops.
 
