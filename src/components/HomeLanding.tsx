@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { PILLAR_ORDER } from "@/lib/scoring";
 import { PILLAR_LABELS, type Pillar } from "@/lib/types";
@@ -15,10 +16,15 @@ export default function HomeLanding() {
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-board-bg text-mets-navy">
       <main className="flex flex-1 flex-col items-center justify-center px-4 pb-20 pt-16 sm:px-6">
         <div className="animate-fade-in flex w-full max-w-5xl flex-col items-center text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-mets-navy/45">
-            Hitting Ops
-          </p>
-          <h1 className="mt-2 whitespace-nowrap font-display text-[clamp(1.35rem,4.2vw,2.75rem)] tracking-[0.04em] text-mets-navy">
+          <Image
+            src="/mets-ny.png"
+            alt="New York Mets"
+            width={56}
+            height={56}
+            className="mb-3 h-12 w-12 opacity-80 sm:h-14 sm:w-14"
+            priority
+          />
+          <h1 className="whitespace-nowrap font-display text-[clamp(1.35rem,4.2vw,2.75rem)] tracking-[0.04em] text-mets-navy">
             Academy Competition Tracker
           </h1>
 
