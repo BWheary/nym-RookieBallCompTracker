@@ -280,18 +280,8 @@ export default function CompetitionBoard({ mode }: { mode: BoardMode }) {
     setExpandedId((prev) => (prev === id ? null : id));
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-board-bg text-mets-navy">
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-[320px] bg-[url('/stadium-bg.svg')] bg-top bg-no-repeat opacity-[0.35]"
-        style={{ backgroundSize: "min(1200px, 110%) auto" }}
-        aria-hidden
-      />
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-[320px] bg-gradient-to-b from-transparent via-board-bg/50 to-board-bg"
-        aria-hidden
-      />
-
-      <main className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
+    <div className="min-h-screen overflow-x-hidden bg-board-bg text-mets-navy">
+      <main className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
         <div className="animate-fade-in mb-8">
           <Link
             href="/"
