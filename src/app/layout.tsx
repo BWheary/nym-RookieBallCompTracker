@@ -15,7 +15,7 @@ const body = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "Hitting Ops Competition Board",
+  title: "Academy Competition Tracker",
   description:
     "Player-facing weekly hitting competition leaderboard — Damage, Decisions, Launch Quality, Bat to Ball.",
 };

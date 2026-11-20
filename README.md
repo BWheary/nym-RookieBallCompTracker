@@ -1,4 +1,4 @@
-# Hitting Ops Competition Board
+# Academy Competition Tracker
 
 Player-facing weekly hitting competition leaderboard for academy Hitting Ops.
 

@@ -114,6 +114,8 @@ function PlayerRow({
       <button
         type="button"
         onClick={onToggle}
+        aria-expanded={expanded}
+        aria-controls={`trail-${standing.playerId}`}
         className="flex w-full items-start gap-3 px-1 py-3 text-left transition-colors hover:bg-mets-navy/[0.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mets-navy"
       >
         <div className="flex w-8 shrink-0 flex-col items-center gap-1 pt-0.5">
@@ -124,15 +126,15 @@ function PlayerRow({
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-2">
-            <p className="truncate font-medium text-mets-navy">
+            <span className="truncate font-medium text-mets-navy">
               {num != null && (
                 <span className="mr-1.5 text-mets-navy/40">#{num}</span>
               )}
               {playerName(standing.playerId)}
-            </p>
-            <p className="font-display text-xl tabular-nums text-mets-navy">
+            </span>
+            <span className="font-display text-xl tabular-nums text-mets-navy">
               {standing.total}
-            </p>
+            </span>
           </div>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {PILLAR_ORDER.map((pillar) => {
@@ -157,10 +159,16 @@ function PlayerRow({
           >
             {move.text}
           </span>
+          <span className="mt-1 block text-[11px] text-mets-navy/40">
+            {expanded ? "Hide movement trail" : "Show movement trail"}
+          </span>
         </div>
       </button>
       {expanded && (
-        <div className="mb-2 animate-fade-in border-t border-mets-navy/5 bg-mets-navy/[0.02] px-3 py-3">
+        <div
+          id={`trail-${standing.playerId}`}
+          className="mb-2 animate-fade-in border-t border-mets-navy/5 bg-mets-navy/[0.02] px-3 py-3"
+        >
           <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-mets-navy/50">
             How recent results moved you
           </p>
@@ -225,7 +233,6 @@ export default function CompetitionBoard() {
   const [weekEnd, setWeekEnd] = useState(
     () => weekEnds[weekEnds.length - 1] ?? "",
   );
-  const [query, setQuery] = useState("");
   const [pillarFilter, setPillarFilter] = useState<Pillar | "all">("all");
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
@@ -240,20 +247,11 @@ export default function CompetitionBoard() {
   }, [weekEnd]);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    let rows = standings;
-    if (q) {
-      rows = rows.filter((s) =>
-        playerName(s.playerId).toLowerCase().includes(q),
-      );
-    }
-    if (pillarFilter !== "all") {
-      rows = [...rows].sort(
-        (a, b) => b.pillars[pillarFilter] - a.pillars[pillarFilter],
-      );
-    }
-    return rows;
-  }, [standings, query, pillarFilter]);
+    if (pillarFilter === "all") return standings;
+    return [...standings].sort(
+      (a, b) => b.pillars[pillarFilter] - a.pillars[pillarFilter],
+    );
+  }, [standings, pillarFilter]);
 
   const byGroup = (g: GroupId) =>
     filtered
@@ -282,41 +280,20 @@ export default function CompetitionBoard() {
         aria-hidden
       />
 
-      <header className="relative z-10 mx-auto flex max-w-6xl items-baseline justify-between gap-4 px-4 pt-6 sm:px-6">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-mets-navy/45">
+      <main className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-12 sm:px-6 sm:pt-16">
+        <div className="animate-fade-in mx-auto flex max-w-2xl flex-col items-center text-center">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-mets-navy/45">
             Hitting Ops
           </p>
-          <p className="text-sm font-medium text-mets-navy/70">
-            Academy competition board
-          </p>
-        </div>
-        <p className="text-right text-xs text-mets-navy/45 sm:text-sm">
-          Results matter · Sunday regroup
-        </p>
-      </header>
-
-      <main className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
-        <div className="animate-fade-in max-w-2xl">
-          <h1 className="font-display text-4xl tracking-[0.04em] text-mets-navy sm:text-5xl md:text-6xl">
-            Competition Board
+          <h1 className="mt-2 font-display text-4xl tracking-[0.04em] text-mets-navy sm:text-5xl md:text-6xl">
+            Academy Competition Tracker
           </h1>
-          <p className="mt-3 max-w-lg text-sm text-mets-navy/65 sm:text-base">
+          <p className="mt-3 max-w-md text-sm text-mets-navy/65 sm:text-base">
             Damage, Decisions, Launch Quality, and Bat to Ball. Weekly points set
             Group One, Two, and Three every Sunday.
           </p>
 
-          <label className="relative mt-8 block max-w-md">
-            <span className="sr-only">Find a player</span>
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Find a player"
-              className="w-full rounded-full border border-mets-navy bg-white/80 py-3 pl-4 pr-4 text-base text-mets-navy shadow-sm placeholder:text-mets-navy/40 focus:outline-none focus:ring-2 focus:ring-mets-navy/30"
-            />
-          </label>
-
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-6 flex flex-wrap justify-center gap-2">
             <PillButton
               active={pillarFilter === "all"}
               onClick={() => setPillarFilter("all")}
