@@ -27,12 +27,18 @@ const LaunchQualityScene = dynamic(() => import("./LaunchQualityScene"), {
 });
 
 function playerName(id: string) {
-  return players.find((p) => p.id === id)?.name ?? id;
+  const raw = players.find((p) => p.id === id)?.name ?? id;
+  // Seed stores "Last, F." — show "F. Last" like the board mockup.
+  const m = raw.match(/^([^,]+),\s*(.+)$/);
+  if (m) return `${m[2].trim()} ${m[1].trim()}`;
+  return raw;
 }
 
 function initials(name: string) {
   const parts = name.replace(",", "").split(" ").filter(Boolean);
-  if (parts.length >= 2) return `${parts[1][0] ?? ""}${parts[0][0] ?? ""}`.toUpperCase();
+  if (parts.length >= 2) {
+    return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toUpperCase();
+  }
   return name.slice(0, 2).toUpperCase();
 }
 
@@ -74,14 +80,17 @@ export default function LaunchQualityBoard() {
   const n = standings.length;
   const promoCount = Math.max(1, Math.ceil(n * 0.2));
   const relegCount = Math.max(1, Math.ceil(n * 0.2));
-  const youIndex = Math.min(n - 1, Math.max(promoCount, Math.floor(n * 0.55)));
+  // Demo “You” near the middle of the board (player-facing v1).
+  const youIndex = Math.min(
+    n - relegCount - 1,
+    Math.max(promoCount, Math.floor(n * 0.55)),
+  );
 
   const promotion = standings.slice(0, promoCount);
-  const relegation = standings.slice(n - relegCount);
-  const aroundYou = standings.slice(
-    Math.max(promoCount, youIndex - 2),
-    Math.min(n - relegCount, youIndex + 3),
-  );
+  const relegation = standings.slice(Math.max(promoCount, n - relegCount));
+  const midStart = Math.max(promoCount, youIndex - 2);
+  const midEnd = Math.min(n - relegCount, youIndex + 3);
+  const aroundYou = standings.slice(midStart, Math.max(midStart, midEnd));
 
   return (
     <div className="min-h-screen bg-transparent text-mets-navy">

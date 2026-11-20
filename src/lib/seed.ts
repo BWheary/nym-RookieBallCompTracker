@@ -7,10 +7,10 @@ import type {
 } from "./types";
 
 export const players: Player[] = [
-  // Dominican Academy
-  { id: "da01", name: "Alvarez, J.", number: 2, complex: "dominican" },
-  { id: "da02", name: "Bennett, C.", number: 7, complex: "dominican" },
-  { id: "da03", name: "Cruz, M.", number: 11, complex: "dominican" },
+  // Dominican Academy (~25 so soccer board has room for promo / mid / releg)
+  { id: "da01", name: "Mercado, J.", number: 2, complex: "dominican" },
+  { id: "da02", name: "Reyes, E.", number: 7, complex: "dominican" },
+  { id: "da03", name: "Batista, L.", number: 11, complex: "dominican" },
   { id: "da04", name: "Diaz, R.", number: 14, complex: "dominican" },
   { id: "da05", name: "Ellis, T.", number: 18, complex: "dominican" },
   { id: "da06", name: "Foster, K.", number: 21, complex: "dominican" },
@@ -20,6 +20,19 @@ export const players: Player[] = [
   { id: "da10", name: "Jenkins, A.", number: 33, complex: "dominican" },
   { id: "da11", name: "Kim, D.", number: 36, complex: "dominican" },
   { id: "da12", name: "Lopez, N.", number: 41, complex: "dominican" },
+  { id: "da13", name: "Mendez, O.", number: 44, complex: "dominican" },
+  { id: "da14", name: "Nunez, V.", number: 46, complex: "dominican" },
+  { id: "da15", name: "Ortega, B.", number: 48, complex: "dominican" },
+  { id: "da16", name: "Pena, C.", number: 51, complex: "dominican" },
+  { id: "da17", name: "Quintero, F.", number: 53, complex: "dominican" },
+  { id: "da18", name: "Ramos, H.", number: 55, complex: "dominican" },
+  { id: "da19", name: "Soto, I.", number: 57, complex: "dominican" },
+  { id: "da20", name: "Tejada, M.", number: 59, complex: "dominican" },
+  { id: "da21", name: "Ulloa, P.", number: 61, complex: "dominican" },
+  { id: "da22", name: "Valdez, Q.", number: 63, complex: "dominican" },
+  { id: "da23", name: "Medina, C.", number: 65, complex: "dominican" },
+  { id: "da24", name: "Alvarez, F.", number: 67, complex: "dominican" },
+  { id: "da25", name: "Ruiz, S.", number: 69, complex: "dominican" },
   // Saint Lucie Complex
   { id: "sl01", name: "Morales, E.", number: 4, complex: "stLucie" },
   { id: "sl02", name: "Nguyen, V.", number: 8, complex: "stLucie" },
@@ -33,6 +46,19 @@ export const players: Player[] = [
   { id: "sl10", name: "Vargas, H.", number: 38, complex: "stLucie" },
   { id: "sl11", name: "Walsh, K.", number: 42, complex: "stLucie" },
   { id: "sl12", name: "Young, P.", number: 47, complex: "stLucie" },
+  { id: "sl13", name: "Abbott, R.", number: 49, complex: "stLucie" },
+  { id: "sl14", name: "Brooks, T.", number: 52, complex: "stLucie" },
+  { id: "sl15", name: "Carter, W.", number: 54, complex: "stLucie" },
+  { id: "sl16", name: "Dalton, G.", number: 56, complex: "stLucie" },
+  { id: "sl17", name: "Easton, N.", number: 58, complex: "stLucie" },
+  { id: "sl18", name: "Fields, S.", number: 60, complex: "stLucie" },
+  { id: "sl19", name: "Griffin, J.", number: 62, complex: "stLucie" },
+  { id: "sl20", name: "Harper, L.", number: 64, complex: "stLucie" },
+  { id: "sl21", name: "Ingram, M.", number: 66, complex: "stLucie" },
+  { id: "sl22", name: "Jordan, C.", number: 68, complex: "stLucie" },
+  { id: "sl23", name: "Keller, A.", number: 70, complex: "stLucie" },
+  { id: "sl24", name: "Lawson, D.", number: 72, complex: "stLucie" },
+  { id: "sl25", name: "Mills, E.", number: 74, complex: "stLucie" },
 ];
 
 export function playersForComplex(complex: ComplexId): Player[] {
@@ -95,12 +121,15 @@ function pointsFor(
   pillarIndex: number,
   complexOffset: number,
 ): number {
-  const base = [9, 8, 7, 7, 6, 6, 5, 5, 4, 4, 3, 3][playerIndex] ?? 1;
+  const ladder = [
+    9, 9, 8, 8, 7, 7, 7, 6, 6, 6, 5, 5, 5, 4, 4, 4, 3, 3, 3, 2, 2, 2, 1, 1, 1,
+  ];
+  const base = ladder[playerIndex] ?? 1;
   const wave =
     ((playerIndex * 3 + weekIndex * 5 + pillarIndex * 2 + complexOffset) % 7) -
     3;
   const surge =
-    weekIndex === 2 && playerIndex >= 8
+    weekIndex === 2 && playerIndex >= 18
       ? 4
       : weekIndex === 1 && playerIndex <= 3
         ? -2
