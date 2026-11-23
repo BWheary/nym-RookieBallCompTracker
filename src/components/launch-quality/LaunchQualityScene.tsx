@@ -189,8 +189,8 @@ export default function LaunchQualityScene({ presentation = false }: Props) {
       >
         <Canvas
           camera={{
-            position: [-60, 9.5, 62],
-            fov: 74,
+            position: [-48, 50, 125],
+            fov: 40,
             near: 0.1,
             far: 400,
           }}
