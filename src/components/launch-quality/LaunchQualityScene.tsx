@@ -189,10 +189,10 @@ export default function LaunchQualityScene({ presentation = false }: Props) {
       >
         <Canvas
           camera={{
-            position: [-28, 72, 268],
-            fov: 58,
+            position: [6, 38, 168],
+            fov: 44,
             near: 0.1,
-            far: 800,
+            far: 600,
           }}
           dpr={[1, 1.75]}
           gl={{ preserveDrawingBuffer: true, antialias: true }}

@@ -101,11 +101,11 @@ export function evaluateTimeline(rawTime: number): TimelineState {
  * reads in one frame while still showing 8° vs 32° vertical separation.
  */
 export const SIDE_CAMERA = {
-  // 3B-line vantage, zoomed out so home → bases → screen arc all fit.
-  // Looks across the diamond (toward 1B) to show launch-angle height.
-  position: [-28, 72, 268] as [number, number, number],
-  lookAt: [50, 2, 48] as [number, number, number],
-  fov: 58,
+  // 3B-line vantage framed on the full infield (home → bases → screens),
+  // without empty margin around the diamond.
+  position: [6, 38, 168] as [number, number, number],
+  lookAt: [48, 3, 48] as [number, number, number],
+  fov: 44,
 };
 
 /** Catcher's perspective behind home plate toward CF. */
