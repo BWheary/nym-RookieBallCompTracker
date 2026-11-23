@@ -207,11 +207,11 @@ export default function SuccessWindow({
   const az1 = fair
     ? WEDGE_AZ1 + (WEDGE_AZ1_FAIR - WEDGE_AZ1) * t
     : WEDGE_AZ1;
-  /** Side = 50 ft; after settle, extend to screens while widening az. */
-  const far = fair
-    ? WEDGE_SURFACE_LENGTH +
-      (WEDGE_FAIR_DEPTH - WEDGE_SURFACE_LENGTH) * t
-    : WEDGE_SURFACE_LENGTH;
+  /**
+   * Side (expandT=0): truncate at 50 ft so trajectories read clearly.
+   * After settle: jump to short-screen depth; only azimuth widens — rays locked.
+   */
+  const far = fair ? WEDGE_FAIR_DEPTH : WEDGE_SURFACE_LENGTH;
   const near = far * 0.08;
   const morphKey = `m${Math.round(t * 24)}-${fair ? "f" : "i"}`;
 
@@ -289,51 +289,35 @@ export default function SuccessWindow({
 
   if (opacity < 0.02) return null;
 
-  /**
-   * Opening: only the two vertical far borders set 8°/32°.
-   * Rays + filled volume join only as the window expands after catcher settle.
-   */
+  const fillBase = (FILL_WEDGE + (FILL_FAIR - FILL_WEDGE) * t) * opacity;
+  const farFill = FILL_FAR * opacity * (fair ? 0.35 + 0.65 * t : 0.25);
+  const instrLine = fair ? Math.max(0, 1 - t) : 1;
   const fairLine = fair ? t : 0;
-  const fillBase =
-    fairLine > 0.02
-      ? (FILL_WEDGE + (FILL_FAIR - FILL_WEDGE) * t) * opacity * fairLine
-      : 0;
-  const farFill = fairLine > 0.02 ? FILL_FAR * opacity * fairLine : 0;
   const labelPx = presentation ? 28 : 18;
-
-  const labelBot = fair
-    ? perimeter.midBot
-    : sampleLow((az0 + az1) / 2, far);
-  const labelTop = fair
-    ? perimeter.midTop
-    : sampleHigh((az0 + az1) / 2, far);
 
   return (
     <group>
-      {fillBase > 0.002 && (
-        <>
-          <mesh geometry={bottomGeo}>
-            <meshBasicMaterial
-              color={COLORS.mint}
-              transparent
-              opacity={fillBase}
-              side={THREE.DoubleSide}
-              depthWrite={false}
-              toneMapped={false}
-            />
-          </mesh>
-          <mesh geometry={topGeo}>
-            <meshBasicMaterial
-              color={COLORS.mint}
-              transparent
-              opacity={fillBase}
-              side={THREE.DoubleSide}
-              depthWrite={false}
-              toneMapped={false}
-            />
-          </mesh>
-        </>
-      )}
+      {/* 8° / 32° canopy — always visible so opening shows real trajectories */}
+      <mesh geometry={bottomGeo}>
+        <meshBasicMaterial
+          color={COLORS.mint}
+          transparent
+          opacity={fillBase}
+          side={THREE.DoubleSide}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
+      <mesh geometry={topGeo}>
+        <meshBasicMaterial
+          color={COLORS.mint}
+          transparent
+          opacity={fillBase}
+          side={THREE.DoubleSide}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
 
       {farFill > 0.002 && (
         <mesh geometry={farGeo}>
@@ -348,24 +332,61 @@ export default function SuccessWindow({
         </mesh>
       )}
 
-      {/* Vertical borders — opening parameters; stay through expand */}
-      <Line
-        key={`${morphKey}-vl`}
-        points={perimeter.leftFar}
-        color={PERIM_SIDE}
-        lineWidth={2.0}
-        transparent
-        opacity={0.95 * opacity}
-      />
-      <Line
-        key={`${morphKey}-vr`}
-        points={perimeter.rightFar}
-        color={PERIM_SIDE}
-        lineWidth={2.0}
-        transparent
-        opacity={0.95 * opacity}
-      />
+      {/* Opening: slanted 8° / 32° trajectory rays + far arcs (not vertical poles) */}
+      {instrLine > 0.02 && (
+        <>
+          <Line
+            key={`${morphKey}-itl`}
+            points={perimeter.topLeft}
+            color={PERIM_TOP}
+            lineWidth={2.2}
+            transparent
+            opacity={0.95 * opacity * instrLine}
+          />
+          <Line
+            key={`${morphKey}-itr`}
+            points={perimeter.topRight}
+            color={PERIM_TOP}
+            lineWidth={2.2}
+            transparent
+            opacity={0.95 * opacity * instrLine}
+          />
+          <Line
+            key={`${morphKey}-ibl`}
+            points={perimeter.botLeft}
+            color={PERIM_BOT}
+            lineWidth={2.0}
+            transparent
+            opacity={0.92 * opacity * instrLine}
+          />
+          <Line
+            key={`${morphKey}-ibr`}
+            points={perimeter.botRight}
+            color={PERIM_BOT}
+            lineWidth={2.0}
+            transparent
+            opacity={0.92 * opacity * instrLine}
+          />
+          <Line
+            key={`${morphKey}-it`}
+            points={perimeter.topFar}
+            color={PERIM_TOP}
+            lineWidth={1.7}
+            transparent
+            opacity={0.8 * opacity * instrLine}
+          />
+          <Line
+            key={`${morphKey}-ib`}
+            points={perimeter.botFar}
+            color={PERIM_BOT}
+            lineWidth={1.55}
+            transparent
+            opacity={0.78 * opacity * instrLine}
+          />
+        </>
+      )}
 
+      {/* Catcher expand: closed fair perimeter (azimuth only; rays unchanged) */}
       {fairLine > 0.02 && (
         <>
           <Line
@@ -385,42 +406,30 @@ export default function SuccessWindow({
             opacity={0.9 * opacity * fairLine}
           />
           <Line
-            key={`${morphKey}-itl`}
-            points={perimeter.topLeft}
-            color={PERIM_TOP}
-            lineWidth={2.0}
+            key={`${morphKey}-fl`}
+            points={perimeter.leftFar}
+            color={PERIM_SIDE}
+            lineWidth={1.4}
             transparent
-            opacity={0.9 * opacity * fairLine}
+            opacity={0.85 * opacity * fairLine}
           />
           <Line
-            key={`${morphKey}-itr`}
-            points={perimeter.topRight}
-            color={PERIM_TOP}
-            lineWidth={2.0}
+            key={`${morphKey}-fr`}
+            points={perimeter.rightFar}
+            color={PERIM_SIDE}
+            lineWidth={1.4}
             transparent
-            opacity={0.9 * opacity * fairLine}
-          />
-          <Line
-            key={`${morphKey}-ibl`}
-            points={perimeter.botLeft}
-            color={PERIM_BOT}
-            lineWidth={1.85}
-            transparent
-            opacity={0.88 * opacity * fairLine}
-          />
-          <Line
-            key={`${morphKey}-ibr`}
-            points={perimeter.botRight}
-            color={PERIM_BOT}
-            lineWidth={1.85}
-            transparent
-            opacity={0.88 * opacity * fairLine}
+            opacity={0.85 * opacity * fairLine}
           />
         </>
       )}
 
       <AngleLabel
-        position={[labelBot.x, labelBot.y + 1.4, labelBot.z]}
+        position={[
+          perimeter.midBot.x,
+          perimeter.midBot.y + 1.4,
+          perimeter.midBot.z,
+        ]}
         color={PERIM_BOT}
         opacity={opacity * 0.95}
         fontSize={labelPx}
@@ -428,7 +437,11 @@ export default function SuccessWindow({
         8°
       </AngleLabel>
       <AngleLabel
-        position={[labelTop.x, labelTop.y + 1.4, labelTop.z]}
+        position={[
+          perimeter.midTop.x,
+          perimeter.midTop.y + 1.4,
+          perimeter.midTop.z,
+        ]}
         color={PERIM_TOP}
         opacity={opacity * 0.95}
         fontSize={labelPx}

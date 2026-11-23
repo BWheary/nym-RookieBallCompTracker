@@ -34,9 +34,9 @@ export const LAUNCH = {
 } as const;
 
 /**
- * Opening side view ends at mound base (~50 ft).
- * After catcher settle, rays extend to short-screen depth while azimuth widens.
- * Elevation rays stay locked (heights defined at fair depth).
+ * Opening side view: show 8°/32° trajectories out to mound base (~50 ft).
+ * After catcher settle: same rays out to short-screen depth; azimuth widens only.
+ * Elevations locked at fair depth (never retilted during expand).
  */
 export const WEDGE_SURFACE_LENGTH = 50;
 export const WEDGE_FAIR_DEPTH = 126;
@@ -44,7 +44,7 @@ export const WEDGE_LENGTH = WEDGE_FAIR_DEPTH;
 
 /**
  * Absolute AGL heights at WEDGE_FAIR_DEPTH — locked for the whole loop.
- * 8° on the short-screen top plane (6 ft); 32° ~50 ft AGL.
+ * 8° = short-screen top plane (6 ft); 32° ≈ 50 ft AGL.
  */
 export const WEDGE_LOW_Y = 6;
 export const WEDGE_HIGH_Y = 50;
