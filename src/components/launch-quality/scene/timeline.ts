@@ -96,15 +96,13 @@ export function evaluateTimeline(rawTime: number): TimelineState {
 }
 
 /**
- * 3B dugout establish / wedge view.
- * Foul of mid–3B baseline, dugout eye-height — pulled back / widened so
- * all five competition screens stay fully in frame with margin.
- * Looking across the diamond for launch-angle profile (NOT bird’s-eye).
+ * Third-base side establish / wedge view (full infield fills frame).
+ * Outside the 3B foul line — home, bases, mound, and all five screens.
  */
 export const SIDE_CAMERA = {
-  position: [-68, 10, 70] as [number, number, number],
-  lookAt: [40, 4, 50] as [number, number, number],
-  fov: 78,
+  position: [-48, 50, 125] as [number, number, number],
+  lookAt: [50, 0, 48] as [number, number, number],
+  fov: 40,
 };
 
 /** Catcher's perspective behind home plate toward CF — pulled back for high arcs. */
