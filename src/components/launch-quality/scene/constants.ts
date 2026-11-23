@@ -51,12 +51,12 @@ export const WEDGE_HIGH_Y = 50;
 
 /**
  * Instructional (pre-expand) azimuth — centered on 45°.
- * Expands to inset fair territory 1°–89° (not past foul lines).
+ * Fully expanded catcher window: inset fair 4°–86° (keeps clear of foul edges).
  */
 export const WEDGE_AZ0 = 26;
 export const WEDGE_AZ1 = 64;
-export const WEDGE_AZ0_FAIR = 1;
-export const WEDGE_AZ1_FAIR = 89;
+export const WEDGE_AZ0_FAIR = 4;
+export const WEDGE_AZ1_FAIR = 86;
 
 /**
  * Competition screens — configurable for later refinement.
