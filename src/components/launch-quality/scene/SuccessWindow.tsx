@@ -17,9 +17,10 @@ import {
 const PERIM_TOP = "#7ee0b5";
 const PERIM_BOT = "#5ecf9f";
 const PERIM_SIDE = "#6fd4ad";
-const FILL_WEDGE = 0.022;
-const FILL_FAIR = 0.07;
-const FILL_FAR = 0.04;
+/** Enough fill that 8°–32° reads as one volume, not two detached outlines. */
+const FILL_WEDGE = 0.045;
+const FILL_FAIR = 0.08;
+const FILL_FAR = 0.06;
 
 const AZ0_FAIR = 0;
 const AZ1_FAIR = 90;
@@ -31,7 +32,7 @@ function smoothstep(t: number) {
 
 /**
  * Shared 8° / 32° rays for side + catcher.
- * Heights are defined at WEDGE_DEPTH (6 ft / 65 ft AGL at ~50 ft).
+ * Heights at WEDGE_DEPTH: 6 ft (8°) and 58 ft (32°) — 52 ft apart.
  * Expand never changes these rays — only azimuth widens.
  */
 function sampleLaunch(
@@ -282,7 +283,8 @@ export default function SuccessWindow({
   if (opacity < 0.02) return null;
 
   const fillBase = (FILL_WEDGE + (FILL_FAIR - FILL_WEDGE) * t) * opacity;
-  const farFill = FILL_FAR * opacity * t;
+  /** Always show the far face so 8°–32° reads as one connected window. */
+  const farFill = FILL_FAR * opacity * (0.55 + 0.45 * t);
   const instrLine = fair ? 1 - t : 1;
   const fairLine = fair ? t : 0;
   const labelPx = presentation ? 28 : 18;
@@ -310,18 +312,34 @@ export default function SuccessWindow({
         />
       </mesh>
 
-      {farFill > 0.002 && (
-        <mesh geometry={farGeo}>
-          <meshBasicMaterial
-            color={COLORS.mint}
-            transparent
-            opacity={farFill}
-            side={THREE.DoubleSide}
-            depthWrite={false}
-            toneMapped={false}
-          />
-        </mesh>
-      )}
+      <mesh geometry={farGeo}>
+        <meshBasicMaterial
+          color={COLORS.mint}
+          transparent
+          opacity={farFill}
+          side={THREE.DoubleSide}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
+
+      {/* Vertical edges tying 8° to 32° — always on so the gap is one window */}
+      <Line
+        key={`${morphKey}-vl`}
+        points={perimeter.leftFar}
+        color={PERIM_SIDE}
+        lineWidth={1.45}
+        transparent
+        opacity={0.88 * opacity}
+      />
+      <Line
+        key={`${morphKey}-vr`}
+        points={perimeter.rightFar}
+        color={PERIM_SIDE}
+        lineWidth={1.45}
+        transparent
+        opacity={0.88 * opacity}
+      />
 
       {fairLine > 0.02 && (
         <>
@@ -340,22 +358,6 @@ export default function SuccessWindow({
             lineWidth={1.7}
             transparent
             opacity={0.9 * opacity * fairLine}
-          />
-          <Line
-            key={`${morphKey}-fl`}
-            points={perimeter.leftFar}
-            color={PERIM_SIDE}
-            lineWidth={1.35}
-            transparent
-            opacity={0.85 * opacity * fairLine}
-          />
-          <Line
-            key={`${morphKey}-fr`}
-            points={perimeter.rightFar}
-            color={PERIM_SIDE}
-            lineWidth={1.35}
-            transparent
-            opacity={0.85 * opacity * fairLine}
           />
         </>
       )}
