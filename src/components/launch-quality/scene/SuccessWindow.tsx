@@ -32,8 +32,8 @@ function smoothstep(t: number) {
 
 /**
  * Shared 8° / 32° rays for side + catcher (same for the whole loop).
- * At WEDGE_DEPTH (50 ft): 8° → 6 ft AGL (short-screen plane), 32° → 65 ft.
- * Expand never changes these rays — only azimuth widens.
+ * At WEDGE_DEPTH (short-screen depth): 8° → 6 ft AGL, 32° → 55 ft AGL.
+ * Expand never changes these rays — only azimuth widens after settle.
  */
 function sampleLaunch(
   yAtFar: number,

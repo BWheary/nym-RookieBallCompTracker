@@ -34,24 +34,24 @@ export const LAUNCH = {
 } as const;
 
 /**
- * Far plane of the success window — ~50 ft (base of the mound).
- * Same length for opening side view and catcher view. Expand only widens
- * azimuth (foul-line → foul-line); depth and border heights never change.
+ * Far plane of the success window — short-screen (SS / 2B) depth.
+ * Same for opening side view and catcher view so 8°/32° never drift.
+ * Expand only widens azimuth after catcher settle; depth/heights stay locked.
  */
-export const WEDGE_DEPTH = 50;
+export const WEDGE_DEPTH = 126;
 
-/** @deprecated aliases — all resolve to the locked mound-base depth */
+/** @deprecated aliases — all resolve to the locked short-screen depth */
 export const WEDGE_FAIR_DEPTH = WEDGE_DEPTH;
 export const WEDGE_LENGTH = WEDGE_DEPTH;
 export const WEDGE_SURFACE_LENGTH = WEDGE_DEPTH;
 
 /**
  * Absolute AGL heights at WEDGE_DEPTH — locked for the whole loop.
- * 8° on the short-screen height plane (~6 ft); 32° ~65 ft AGL.
- * Opening view sets these; expand never changes them.
+ * 8° on the short-screen top plane (6 ft); 32° ~55 ft AGL.
+ * Opening side view sets these; expand never changes them.
  */
 export const WEDGE_LOW_Y = 6;
-export const WEDGE_HIGH_Y = 65;
+export const WEDGE_HIGH_Y = 55;
 
 /**
  * Instructional (pre-expand) azimuth span — ~38° wide, centered on the
@@ -90,8 +90,8 @@ export const SCREENS: ScreenDef[] = [
 
 /**
  * 36s cinematic timeline (seconds).
- * After side→catcher camera settles (transitionEnd), hold ~2s while the
- * instructional wedge morphs foul-line→foul-line (expandEnd), then flights.
+ * Side sets locked 8°/32° → camera transitions with narrow window →
+ * only after catcher settle does azimuth expand (expandEnd) → flights.
  */
 export const LOOP = {
   total: 36,
