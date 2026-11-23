@@ -102,9 +102,9 @@ export function evaluateTimeline(rawTime: number): TimelineState {
  * Looking across the diamond for launch-angle profile (NOT bird’s-eye).
  */
 export const SIDE_CAMERA = {
-  position: [-68, 10, 70] as [number, number, number],
-  lookAt: [40, 4, 50] as [number, number, number],
-  fov: 78,
+  position: [-72, 10.5, 74] as [number, number, number],
+  lookAt: [38, 4, 54] as [number, number, number],
+  fov: 80,
 };
 
 /** Catcher's perspective behind home plate toward CF — pulled back for high arcs. */
