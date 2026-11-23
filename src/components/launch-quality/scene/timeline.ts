@@ -10,14 +10,101 @@ export type Phase =
 export type TimelineState = {
   time: number;
   phase: Phase;
-  /**
- * Third-base side establish / wedge view (full infield fills frame).
- * Outside the 3B foul line — home, bases, mound, and all five screens.
+  /** 0–1 progress within the current phase. */
+  phaseT: number;
+  /** 0 = side camera, 1 = catcher camera. */
+  cameraBlend: number;
+  wedgeOpacity: number;
+  flightsActive: boolean;
+  fairWindow: boolean;
+};
+
+function clamp01(v: number) {
+  return Math.max(0, Math.min(1, v));
+}
+
+function phaseProgress(time: number, start: number, end: number) {
+  return clamp01((time - start) / Math.max(0.001, end - start));
+}
+
+export function evaluateTimeline(rawTime: number): TimelineState {
+  const time = ((rawTime % LOOP.total) + LOOP.total) % LOOP.total;
+
+  if (time < LOOP.establishEnd) {
+    return {
+      time,
+      phase: "establish",
+      phaseT: phaseProgress(time, 0, LOOP.establishEnd),
+      cameraBlend: 0,
+      wedgeOpacity: 0,
+      flightsActive: false,
+      fairWindow: false,
+    };
+  }
+
+  if (time < LOOP.wedgeEnd) {
+    const t = phaseProgress(time, LOOP.establishEnd, LOOP.wedgeEnd);
+    return {
+      time,
+      phase: "wedge",
+      phaseT: t,
+      cameraBlend: 0,
+      wedgeOpacity: clamp01(t * 1.4),
+      flightsActive: false,
+      fairWindow: false,
+    };
+  }
+
+  if (time < LOOP.transitionEnd) {
+    const t = phaseProgress(time, LOOP.wedgeEnd, LOOP.transitionEnd);
+    // Smoothstep for camera
+    const blend = t * t * (3 - 2 * t);
+    return {
+      time,
+      phase: "transition",
+      phaseT: t,
+      cameraBlend: blend,
+      wedgeOpacity: 1,
+      flightsActive: false,
+      fairWindow: blend > 0.35,
+    };
+  }
+
+  if (time < LOOP.flightsEnd) {
+    return {
+      time,
+      phase: "flights",
+      phaseT: phaseProgress(time, LOOP.transitionEnd, LOOP.flightsEnd),
+      cameraBlend: 1,
+      wedgeOpacity: 1,
+      flightsActive: true,
+      fairWindow: true,
+    };
+  }
+
+  const t = phaseProgress(time, LOOP.flightsEnd, LOOP.returnEnd);
+  const blend = 1 - t * t * (3 - 2 * t);
+  return {
+    time,
+    phase: "return",
+    phaseT: t,
+    cameraBlend: blend,
+    wedgeOpacity: clamp01(1 - t * 1.2),
+    flightsActive: false,
+    fairWindow: blend > 0.4,
+  };
+}
+
+/**
+ * 3B dugout establish / wedge view.
+ * Foul of mid–3B baseline, dugout eye-height — pulled back / widened so
+ * all five competition screens stay fully in frame with margin.
+ * Looking across the diamond for launch-angle profile (NOT bird’s-eye).
  */
 export const SIDE_CAMERA = {
-  position: [-48, 50, 125] as [number, number, number],
-  lookAt: [50, 0, 48] as [number, number, number],
-  fov: 40,
+  position: [-68, 10, 70] as [number, number, number],
+  lookAt: [40, 4, 50] as [number, number, number],
+  fov: 78,
 };
 
 /** Catcher's perspective behind home plate toward CF — pulled back for high arcs. */
