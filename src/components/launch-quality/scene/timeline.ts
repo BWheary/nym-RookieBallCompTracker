@@ -101,8 +101,8 @@ export function evaluateTimeline(rawTime: number): TimelineState {
  * without empty grid margins or clipping the near screen arc.
  */
 export const SIDE_CAMERA = {
-  position: [-46, 34, 124] as [number, number, number],
-  lookAt: [50, 1, 44] as [number, number, number],
+  position: [-50, 55, 115] as [number, number, number],
+  lookAt: [48, 0, 50] as [number, number, number],
   fov: 36,
 };
 
