@@ -98,12 +98,12 @@ export function evaluateTimeline(rawTime: number): TimelineState {
 /**
  * 3B dugout establish / wedge view.
  * Foul of the home→3B baseline midpoint (~45 ft), dugout eye-height,
- * looking across toward 1B so launch loft (8° vs 32°) reads in profile.
+ * looking toward the plate so the 8°–32° loft reads as a clear side profile.
  */
 export const SIDE_CAMERA = {
-  position: [-30, 8, 45] as [number, number, number],
-  lookAt: [48, 14, 22] as [number, number, number],
-  fov: 40,
+  position: [-22, 6.5, 48] as [number, number, number],
+  lookAt: [18, 11, 12] as [number, number, number],
+  fov: 44,
 };
 
 /** Catcher's perspective behind home plate toward CF. */
