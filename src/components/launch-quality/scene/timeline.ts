@@ -95,11 +95,17 @@ export function evaluateTimeline(rawTime: number): TimelineState {
   };
 }
 
-/** Side / first-base perspective — oblique view of launch angles. */
+/**
+ * Third-base side establish / wedge view.
+ * Pulled back + wider FOV so the full infield (bases, mound, five screens)
+ * reads in one frame while still showing 8° vs 32° vertical separation.
+ */
 export const SIDE_CAMERA = {
-  position: [52, 16, -28] as [number, number, number],
-  lookAt: [32, 8, 22] as [number, number, number],
-  fov: 40,
+  // 3B-line vantage, zoomed out so the full infield + screen arc fits.
+  // Looks across the diamond (toward 1B) to show launch-angle height.
+  position: [-18, 58, 230] as [number, number, number],
+  lookAt: [58, 3, 40] as [number, number, number],
+  fov: 54,
 };
 
 /** Catcher's perspective behind home plate toward CF. */
