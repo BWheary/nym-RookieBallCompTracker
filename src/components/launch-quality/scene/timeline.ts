@@ -96,14 +96,13 @@ export function evaluateTimeline(rawTime: number): TimelineState {
 }
 
 /**
- * Third-base side establish / wedge view.
- * Pulled back + wider FOV so the full infield (bases, mound, five screens)
- * reads in one frame while still showing 8° vs 32° vertical separation.
+ * 3B dugout establish / wedge view.
+ * Foul of the home→3B baseline midpoint (~45 ft), dugout eye-height,
+ * looking across toward 1B so launch loft (8° vs 32°) reads in profile.
  */
 export const SIDE_CAMERA = {
-  // Lower 3B-line vantage — infield fills the frame, less bird's-eye empty sky.
-  position: [-8, 20, 118] as [number, number, number],
-  lookAt: [55, 4, 38] as [number, number, number],
+  position: [-30, 8, 45] as [number, number, number],
+  lookAt: [48, 14, 22] as [number, number, number],
   fov: 40,
 };
 

@@ -22,16 +22,16 @@ function DiamondLines() {
       <Line points={[first, second]} color={COLORS.wire} lineWidth={1.2} />
       <Line points={[second, third]} color={COLORS.wire} lineWidth={1.2} />
       <Line points={[third, home]} color={COLORS.wire} lineWidth={1.2} />
-      {/* Foul lines extend past bases */}
+      {/* Foul lines stop just past the screen arc */}
       <Line
-        points={[home, [160, 0.02, 0]]}
+        points={[home, [118, 0.02, 0]]}
         color={COLORS.wireDim}
         lineWidth={0.9}
         transparent
         opacity={0.7}
       />
       <Line
-        points={[home, [0, 0.02, 160]]}
+        points={[home, [0, 0.02, 118]]}
         color={COLORS.wireDim}
         lineWidth={0.9}
         transparent
@@ -113,18 +113,20 @@ function Mound() {
 function FieldGrid() {
   const lines = useMemo(() => {
     const result: [number, number, number][][] = [];
-    for (let i = 0; i <= 16; i++) {
-      const a = (i / 16) * 90;
-      const end = alongBearing(a, 150);
+    // Keep the tactical grid on the infield / screen arc only.
+    const maxDist = 115;
+    for (let i = 0; i <= 12; i++) {
+      const a = (i / 12) * 90;
+      const end = alongBearing(a, maxDist);
       result.push([
         [0, 0.01, 0],
         [end.x, 0.01, end.z],
       ]);
     }
-    for (let d = 20; d <= 140; d += 20) {
+    for (let d = 20; d <= maxDist; d += 20) {
       const pts: [number, number, number][] = [];
-      for (let i = 0; i <= 24; i++) {
-        const a = (i / 24) * 90;
+      for (let i = 0; i <= 20; i++) {
+        const a = (i / 20) * 90;
         const p = alongBearing(a, d);
         pts.push([p.x, 0.01, p.z]);
       }
@@ -151,8 +153,8 @@ function FieldGrid() {
 
 function GroundPlane() {
   return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[55, -0.02, 55]}>
-      <planeGeometry args={[220, 220]} />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[48, -0.02, 48]}>
+      <planeGeometry args={[130, 130]} />
       <meshBasicMaterial color={COLORS.field} transparent opacity={0.92} />
     </mesh>
   );
