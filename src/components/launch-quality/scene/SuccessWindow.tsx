@@ -7,6 +7,8 @@ import {
   COLORS,
   CONTACT,
   LAUNCH,
+  WEDGE_AZ0,
+  WEDGE_AZ1,
   WEDGE_LENGTH,
   WEDGE_SURFACE_LENGTH,
   degToRad,
@@ -20,8 +22,6 @@ const FILL_WEDGE = 0.022;
 const FILL_FAIR = 0.07;
 const FILL_FAR = 0.04;
 
-const AZ0_INSTR = 10;
-const AZ1_INSTR = 48;
 const AZ0_FAIR = 0;
 const AZ1_FAIR = 90;
 
@@ -199,8 +199,8 @@ export default function SuccessWindow({
 }: Props) {
   // Prop is source of truth (parent ticks ~24fps during play; seek updates immediately).
   const t = smoothstep(expandT);
-  const az0 = AZ0_INSTR + (AZ0_FAIR - AZ0_INSTR) * t;
-  const az1 = AZ1_INSTR + (AZ1_FAIR - AZ1_INSTR) * t;
+  const az0 = WEDGE_AZ0 + (AZ0_FAIR - WEDGE_AZ0) * t;
+  const az1 = WEDGE_AZ1 + (AZ1_FAIR - WEDGE_AZ1) * t;
   const far =
     WEDGE_SURFACE_LENGTH + (WEDGE_LENGTH - WEDGE_SURFACE_LENGTH) * t;
   const near = far * 0.08;

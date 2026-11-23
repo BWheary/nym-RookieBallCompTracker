@@ -46,6 +46,13 @@ export const WEDGE_LENGTH = 120;
 export const WEDGE_SURFACE_LENGTH = 50;
 
 /**
+ * Instructional (pre-expand) azimuth span — ~38° wide, centered on the
+ * field midline (45° = home → 2B / CF). Expands to full fair 0°–90°.
+ */
+export const WEDGE_AZ0 = 26;
+export const WEDGE_AZ1 = 64;
+
+/**
  * Competition screens — configurable for later refinement.
  * Depth is horizontal distance from home along the screen’s bearing (feet).
  * Width / height in feet. angleDeg from +X (1B line) toward +Z (3B line).
