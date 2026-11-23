@@ -25,6 +25,7 @@ function World({
   resetToken,
   wedgeOpacity,
   fairWindow,
+  presentation,
 }: {
   playing: boolean;
   seekTime: number;
@@ -33,6 +34,7 @@ function World({
   resetToken: number;
   wedgeOpacity: number;
   fairWindow: boolean;
+  presentation: boolean;
 }) {
   return (
     <>
@@ -51,7 +53,11 @@ function World({
 
       <FieldGeometry />
       <Screens />
-      <SuccessWindow opacity={wedgeOpacity} fairWide={fairWindow} />
+      <SuccessWindow
+        opacity={wedgeOpacity}
+        fairWide={fairWindow}
+        presentation={presentation}
+      />
       <BallFlights successOnly={false} />
 
       <mesh position={[0, 2.7, 0]}>
@@ -174,6 +180,7 @@ export default function LaunchQualityScene({ presentation = false }: Props) {
               resetToken={resetToken}
               wedgeOpacity={timeline.wedgeOpacity}
               fairWindow={timeline.fairWindow}
+              presentation={presentation}
             />
           </PlaybackProvider>
         </Canvas>

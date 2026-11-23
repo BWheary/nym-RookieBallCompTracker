@@ -34,10 +34,17 @@ export const LAUNCH = {
 } as const;
 
 /**
- * Horizontal projection length of the instructional wedge (feet).
- * Boundary heights use d × tan(θ) from the contact point.
+ * Catcher fair-window horizontal length (feet) — near the large-screen arc.
+ * Heights stay CONTACT.y + d·tan(θ).
  */
-export const WEDGE_LENGTH = 78;
+export const WEDGE_LENGTH = 120;
+
+/**
+ * Side instructional canopy length (feet). Keeps the 8° far edge slightly
+ * above large screen tops (~8 ft): CONTACT.y + d·tan(8°) ≈ 9.4 ft.
+ * Catcher view still uses WEDGE_LENGTH for the full window.
+ */
+export const WEDGE_SURFACE_LENGTH = 48;
 
 /**
  * Competition screens — configurable for later refinement.

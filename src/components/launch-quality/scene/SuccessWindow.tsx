@@ -1,6 +1,6 @@
 "use client";
 
-import { Line, Text } from "@react-three/drei";
+import { Html, Line } from "@react-three/drei";
 import { useMemo } from "react";
 import * as THREE from "three";
 import {
@@ -8,13 +8,17 @@ import {
   CONTACT,
   LAUNCH,
   WEDGE_LENGTH,
+  WEDGE_SURFACE_LENGTH,
   degToRad,
 } from "./constants";
 
 const PERIM_TOP = "#7ee0b5";
 const PERIM_BOT = "#5ecf9f";
 const PERIM_SIDE = "#6fd4ad";
-const INTERIOR_OPACITY = 0.08;
+/** Soft canopy fill — side wedge stays lighter than catcher volume. */
+const FILL_WEDGE = 0.022;
+const FILL_FAIR = 0.07;
+const FILL_FAR = 0.04;
 
 /**
  * Point on a launch ray at horizontal ground distance `d`.
@@ -73,7 +77,7 @@ function buildElevSurface(
   return geo;
 }
 
-/** Far aperture between 8° and 32° at fixed horizontal distance. */
+/** Far aperture between 8° and 32° at fixed horizontal distance (catcher only). */
 function buildFarAperture(
   az0: number,
   az1: number,
@@ -129,8 +133,48 @@ function arcPoints(
   return pts;
 }
 
+/**
+ * DOM/Html labels — always screen-aligned and readable from side + catcher.
+ * (Troika Text / billboards were mirroring from the 1B side camera.)
+ */
+function AngleLabel({
+  position,
+  color,
+  opacity,
+  fontSize,
+  children,
+}: {
+  position: [number, number, number];
+  color: string;
+  opacity: number;
+  fontSize: number;
+  children: string;
+}) {
+  return (
+    <Html
+      position={position}
+      center
+      style={{
+        color,
+        opacity,
+        fontSize,
+        fontWeight: 600,
+        fontFamily: "ui-sans-serif, system-ui, sans-serif",
+        letterSpacing: "0.02em",
+        textShadow: "0 1px 2px rgba(11,21,36,0.85)",
+        pointerEvents: "none",
+        userSelect: "none",
+        whiteSpace: "nowrap",
+      }}
+    >
+      {children}
+    </Html>
+  );
+}
+
 type Props = {
   opacity: number;
+  /** Catcher / behind-home: foul-line-to-foul-line full volume. Side: instructional wedge. */
   fairWide: boolean;
   presentation?: boolean;
 };
@@ -140,10 +184,11 @@ export default function SuccessWindow({
   fairWide,
   presentation = false,
 }: Props) {
-  // Instructional 1B view: slightly narrower; catcher: full fair territory.
+  // Instructional side view: narrower wedge. Catcher: full fair territory.
   const az0 = fairWide ? 0 : 10;
   const az1 = fairWide ? 90 : 48;
-  const far = WEDGE_LENGTH;
+  // Side: shorter canopy so 8° sits just over screen tops. Catcher: full to screen arc.
+  const far = fairWide ? WEDGE_LENGTH : WEDGE_SURFACE_LENGTH;
   const near = far * 0.08;
 
   const bottomGeo = useMemo(
@@ -155,8 +200,8 @@ export default function SuccessWindow({
     [az0, az1, near, far],
   );
   const farGeo = useMemo(
-    () => buildFarAperture(az0, az1, far),
-    [az0, az1, far],
+    () => (fairWide ? buildFarAperture(az0, az1, far) : null),
+    [fairWide, az0, az1, far],
   );
 
   const perimeter = useMemo(() => {
@@ -170,8 +215,18 @@ export default function SuccessWindow({
       samplePoint(elev, az, far),
     ];
 
+    const midAz = (az0 + az1) / 2;
+    const labelDist = far * 0.82;
+
     return {
-      // Closed loops derived from the same samplePoint as the surfaces
+      topFar,
+      botFar,
+      topNear,
+      botNear,
+      topLeft: ray(LAUNCH.maxDeg, az0),
+      topRight: ray(LAUNCH.maxDeg, az1),
+      botLeft: ray(LAUNCH.minDeg, az0),
+      botRight: ray(LAUNCH.minDeg, az1),
       topLoop: [
         ...topNear,
         ...ray(LAUNCH.maxDeg, az1).slice(1),
@@ -192,23 +247,24 @@ export default function SuccessWindow({
         samplePoint(LAUNCH.minDeg, az1, far),
         samplePoint(LAUNCH.maxDeg, az1, far),
       ],
+      midBot: samplePoint(LAUNCH.minDeg, midAz, labelDist),
+      midTop: samplePoint(LAUNCH.maxDeg, midAz, labelDist),
     };
   }, [az0, az1, near, far]);
 
   if (opacity < 0.02) return null;
 
-  const fill = INTERIOR_OPACITY * opacity;
-  const labelSize = presentation ? 2.4 : 1.5;
-  const midAz = (az0 + az1) / 2;
-  const labelDist = far * 0.82;
+  const fillBase = (fairWide ? FILL_FAIR : FILL_WEDGE) * opacity;
+  const labelPx = presentation ? 28 : 18;
 
   return (
     <group>
+      {/* Elev boundary surfaces — very soft on side; fuller in catcher */}
       <mesh geometry={bottomGeo}>
         <meshBasicMaterial
           color={COLORS.mint}
           transparent
-          opacity={fill}
+          opacity={fillBase}
           side={THREE.DoubleSide}
           depthWrite={false}
           toneMapped={false}
@@ -218,80 +274,144 @@ export default function SuccessWindow({
         <meshBasicMaterial
           color={COLORS.mint}
           transparent
-          opacity={fill}
-          side={THREE.DoubleSide}
-          depthWrite={false}
-          toneMapped={false}
-        />
-      </mesh>
-      <mesh geometry={farGeo}>
-        <meshBasicMaterial
-          color={COLORS.mint}
-          transparent
-          opacity={fill * 0.85}
+          opacity={fillBase}
           side={THREE.DoubleSide}
           depthWrite={false}
           toneMapped={false}
         />
       </mesh>
 
-      <Line
-        points={perimeter.topLoop}
-        color={PERIM_TOP}
-        lineWidth={2.2}
-        transparent
-        opacity={0.95 * opacity}
-      />
-      <Line
-        points={perimeter.botLoop}
-        color={PERIM_BOT}
-        lineWidth={1.85}
-        transparent
-        opacity={0.88 * opacity}
-      />
-      <Line
-        points={perimeter.leftFar}
-        color={PERIM_SIDE}
-        lineWidth={1.55}
-        transparent
-        opacity={0.88 * opacity}
-      />
-      <Line
-        points={perimeter.rightFar}
-        color={PERIM_SIDE}
-        lineWidth={1.55}
-        transparent
-        opacity={0.88 * opacity}
-      />
+      {/* Far aperture fill — catcher / fair-wide only (side stays open) */}
+      {fairWide && farGeo && (
+        <mesh geometry={farGeo}>
+          <meshBasicMaterial
+            color={COLORS.mint}
+            transparent
+            opacity={FILL_FAR * opacity}
+            side={THREE.DoubleSide}
+            depthWrite={false}
+            toneMapped={false}
+          />
+        </mesh>
+      )}
 
-      <Text
+      {fairWide ? (
+        <>
+          <Line
+            points={perimeter.topLoop}
+            color={PERIM_TOP}
+            lineWidth={2.0}
+            transparent
+            opacity={0.95 * opacity}
+          />
+          <Line
+            points={perimeter.botLoop}
+            color={PERIM_BOT}
+            lineWidth={1.7}
+            transparent
+            opacity={0.9 * opacity}
+          />
+          <Line
+            points={perimeter.leftFar}
+            color={PERIM_SIDE}
+            lineWidth={1.35}
+            transparent
+            opacity={0.85 * opacity}
+          />
+          <Line
+            points={perimeter.rightFar}
+            color={PERIM_SIDE}
+            lineWidth={1.35}
+            transparent
+            opacity={0.85 * opacity}
+          />
+        </>
+      ) : (
+        <>
+          {/* Side instructional wedge: open ends — no closed far panel */}
+          <Line
+            points={perimeter.topFar}
+            color={PERIM_TOP}
+            lineWidth={1.7}
+            transparent
+            opacity={0.75 * opacity}
+          />
+          <Line
+            points={perimeter.botFar}
+            color={PERIM_BOT}
+            lineWidth={1.55}
+            transparent
+            opacity={0.72 * opacity}
+          />
+          <Line
+            points={perimeter.topNear}
+            color={PERIM_TOP}
+            lineWidth={1.4}
+            transparent
+            opacity={0.55 * opacity}
+          />
+          <Line
+            points={perimeter.botNear}
+            color={PERIM_BOT}
+            lineWidth={1.25}
+            transparent
+            opacity={0.5 * opacity}
+          />
+          <Line
+            points={perimeter.topLeft}
+            color={PERIM_TOP}
+            lineWidth={2.15}
+            transparent
+            opacity={0.95 * opacity}
+          />
+          <Line
+            points={perimeter.topRight}
+            color={PERIM_TOP}
+            lineWidth={2.15}
+            transparent
+            opacity={0.95 * opacity}
+          />
+          <Line
+            points={perimeter.botLeft}
+            color={PERIM_BOT}
+            lineWidth={1.95}
+            transparent
+            opacity={0.92 * opacity}
+          />
+          <Line
+            points={perimeter.botRight}
+            color={PERIM_BOT}
+            lineWidth={1.95}
+            transparent
+            opacity={0.92 * opacity}
+          />
+        </>
+      )}
+
+      <AngleLabel
         position={[
-          samplePoint(LAUNCH.minDeg, midAz, labelDist).x,
-          samplePoint(LAUNCH.minDeg, midAz, labelDist).y + 1.0,
-          samplePoint(LAUNCH.minDeg, midAz, labelDist).z,
+          perimeter.midBot.x,
+          perimeter.midBot.y + 1.4,
+          perimeter.midBot.z,
         ]}
-        fontSize={labelSize}
         color={PERIM_BOT}
-        anchorX="center"
-        anchorY="middle"
-        fillOpacity={opacity * 0.9}
+        opacity={opacity * 0.95}
+        fontSize={labelPx}
       >
         8°
-      </Text>
-      <Text
+      </AngleLabel>
+      <AngleLabel
         position={[
-          samplePoint(LAUNCH.maxDeg, midAz, labelDist).x,
-          samplePoint(LAUNCH.maxDeg, midAz, labelDist).y + 1.0,
-          samplePoint(LAUNCH.maxDeg, midAz, labelDist).z,
+          perimeter.midTop.x,
+          perimeter.midTop.y + 1.4,
+          perimeter.midTop.z,
         ]}
-        fontSize={labelSize}
         color={PERIM_TOP}
-        anchorX="center"
-        anchorY="middle"
-        fillOpacity={opacity * 0.9}
+        opacity={opacity * 0.95}
+        fontSize={labelPx}
       >
         32°
-      </Text>
+      </AngleLabel>
     </group>
   );
 }
