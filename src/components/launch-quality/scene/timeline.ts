@@ -98,12 +98,13 @@ export function evaluateTimeline(rawTime: number): TimelineState {
 /**
  * First-base side establish / wedge view for cafeteria TV.
  * Foul of the 1B line (+X, −Z), pulled back so home → diamond → all five
- * screens and the 8°–32° wedge fit without clipping. Field ~70–80% width.
+ * screens and the 8°–32° wedge fit with headroom (approved TV framing).
+ * Field ~70–80% width; slight zoom-out from prior [68,26,-95] / fov 50.
  */
 export const SIDE_CAMERA = {
-  position: [68, 26, -95] as [number, number, number],
-  lookAt: [50, 22, 48] as [number, number, number],
-  fov: 50,
+  position: [72, 28, -116] as [number, number, number],
+  lookAt: [49, 26, 47] as [number, number, number],
+  fov: 52,
 };
 
 /** Catcher's perspective behind home plate toward CF — room for high arcs. */
