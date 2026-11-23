@@ -66,7 +66,9 @@ export function evaluateTimeline(rawTime: number): TimelineState {
       cameraBlend: blend,
       wedgeOpacity: 1,
       flightsActive: false,
-      fairWindow: blend > 0.35,
+      // Keep instructional wedge for the whole side→catcher move;
+      // open full foul-line window only once catcher view is settled.
+      fairWindow: false,
     };
   }
 
@@ -91,7 +93,8 @@ export function evaluateTimeline(rawTime: number): TimelineState {
     cameraBlend: blend,
     wedgeOpacity: clamp01(1 - t * 1.2),
     flightsActive: false,
-    fairWindow: blend > 0.4,
+    // Drop full window immediately when leaving catcher (do not morph mid-blend).
+    fairWindow: false,
   };
 }
 
