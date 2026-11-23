@@ -104,7 +104,7 @@ export const SIDE_CAMERA = {
   position: [-48, 52, 120] as [number, number, number],
   lookAt: [48, 0, 48] as [number, number, number],
   fov: 38,
-}
+};
 
 /** Catcher's perspective behind home plate toward CF — pulled back for high arcs. */
 export const CATCHER_CAMERA = {
