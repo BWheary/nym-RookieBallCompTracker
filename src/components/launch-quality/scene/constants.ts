@@ -34,27 +34,23 @@ export const LAUNCH = {
 } as const;
 
 /**
- * Side instructional canopy length (feet) — roughly to the pitcher's mound.
- * Uses the same 8°/32° rays as the catcher window (truncated length only).
- */
-export const WEDGE_SURFACE_LENGTH = 50;
-
-/**
- * Catcher fair-window far plane at short-screen (SS / 2B) depth.
- * Expand widens azimuth only — far depth & border heights stay fixed.
+ * Far plane of the success window — short-screen (SS / 2B) depth.
+ * Used for BOTH the opening side view and catcher view so 8°/32° never
+ * change when the window expands foul-line → foul-line (azimuth only).
  */
 export const WEDGE_FAIR_DEPTH = 126;
 
-/** @deprecated use WEDGE_FAIR_DEPTH */
+/** @deprecated alias */
 export const WEDGE_LENGTH = WEDGE_FAIR_DEPTH;
+/** @deprecated length no longer shortens on the side — angles stay locked */
+export const WEDGE_SURFACE_LENGTH = WEDGE_FAIR_DEPTH;
 
 /**
- * Absolute AGL heights of the launch borders at WEDGE_FAIR_DEPTH.
- * Matched to real line-drive feel: ~8–10 ft at 8°, ~65–75 ft at 32°.
- * Side + catcher share these rays so both views agree.
+ * Absolute AGL heights at WEDGE_FAIR_DEPTH — locked for the whole loop.
+ * 8° level with short-screen tops; 32° ~65 ft.
  */
-export const WEDGE_LOW_Y = 9;
-export const WEDGE_HIGH_Y = 70;
+export const WEDGE_LOW_Y = 6;
+export const WEDGE_HIGH_Y = 65;
 
 /**
  * Instructional (pre-expand) azimuth span — ~38° wide, centered on the

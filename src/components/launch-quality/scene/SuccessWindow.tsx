@@ -11,7 +11,6 @@ import {
   WEDGE_FAIR_DEPTH,
   WEDGE_HIGH_Y,
   WEDGE_LOW_Y,
-  WEDGE_SURFACE_LENGTH,
   degToRad,
 } from "./constants";
 
@@ -189,7 +188,7 @@ function AngleLabel({
 
 type Props = {
   opacity: number;
-  /** 0 = narrow instructional az; 1 = foul-line fair. Far height locked. */
+  /** 0 = narrow instructional az; 1 = foul-line fair. Depth/heights locked. */
   expandT: number;
   presentation?: boolean;
 };
@@ -203,8 +202,8 @@ export default function SuccessWindow({
   const fair = expandT > 0.001;
   const az0 = fair ? WEDGE_AZ0 + (AZ0_FAIR - WEDGE_AZ0) * t : WEDGE_AZ0;
   const az1 = fair ? WEDGE_AZ1 + (AZ1_FAIR - WEDGE_AZ1) * t : WEDGE_AZ1;
-  /** Length changes for open vs fair; heights follow the same rays. */
-  const far = fair ? WEDGE_FAIR_DEPTH : WEDGE_SURFACE_LENGTH;
+  /** Fixed for the whole loop — expand changes azimuth only. */
+  const far = WEDGE_FAIR_DEPTH;
   const near = far * 0.08;
   const morphKey = `m${Math.round(t * 24)}-${fair ? "f" : "i"}`;
 
