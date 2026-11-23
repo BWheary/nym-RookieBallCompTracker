@@ -34,31 +34,29 @@ export const LAUNCH = {
 } as const;
 
 /**
- * Far plane of the success window — short-screen (SS / 2B) depth.
- * Same for opening side view and catcher view so 8°/32° never drift.
- * Expand only widens azimuth after catcher settle; depth/heights stay locked.
+ * Opening side view ends at mound base (~50 ft).
+ * After catcher settle, rays extend to short-screen depth while azimuth widens.
+ * Elevation rays stay locked (heights defined at fair depth).
  */
-export const WEDGE_DEPTH = 126;
-
-/** @deprecated aliases — all resolve to the locked short-screen depth */
-export const WEDGE_FAIR_DEPTH = WEDGE_DEPTH;
-export const WEDGE_LENGTH = WEDGE_DEPTH;
-export const WEDGE_SURFACE_LENGTH = WEDGE_DEPTH;
+export const WEDGE_SURFACE_LENGTH = 50;
+export const WEDGE_FAIR_DEPTH = 126;
+export const WEDGE_LENGTH = WEDGE_FAIR_DEPTH;
 
 /**
- * Absolute AGL heights at WEDGE_DEPTH — locked for the whole loop.
- * 8° on the short-screen top plane (6 ft); 32° ~55 ft AGL.
- * Opening side view sets these; expand never changes them.
+ * Absolute AGL heights at WEDGE_FAIR_DEPTH — locked for the whole loop.
+ * 8° on the short-screen top plane (6 ft); 32° ~50 ft AGL.
  */
 export const WEDGE_LOW_Y = 6;
-export const WEDGE_HIGH_Y = 55;
+export const WEDGE_HIGH_Y = 50;
 
 /**
- * Instructional (pre-expand) azimuth span — ~38° wide, centered on the
- * field midline (45° = home → 2B / CF). Expands to full fair 0°–90°.
+ * Instructional (pre-expand) azimuth — centered on 45°.
+ * Expands to inset fair territory 1°–89° (not past foul lines).
  */
 export const WEDGE_AZ0 = 26;
 export const WEDGE_AZ1 = 64;
+export const WEDGE_AZ0_FAIR = 1;
+export const WEDGE_AZ1_FAIR = 89;
 
 /**
  * Competition screens — configurable for later refinement.

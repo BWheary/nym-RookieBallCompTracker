@@ -7,10 +7,13 @@ import {
   COLORS,
   CONTACT,
   WEDGE_AZ0,
+  WEDGE_AZ0_FAIR,
   WEDGE_AZ1,
+  WEDGE_AZ1_FAIR,
   WEDGE_FAIR_DEPTH,
   WEDGE_HIGH_Y,
   WEDGE_LOW_Y,
+  WEDGE_SURFACE_LENGTH,
   degToRad,
 } from "./constants";
 
@@ -22,18 +25,15 @@ const FILL_WEDGE = 0.045;
 const FILL_FAIR = 0.08;
 const FILL_FAR = 0.06;
 
-const AZ0_FAIR = 0;
-const AZ1_FAIR = 90;
-
 function smoothstep(t: number) {
   const x = Math.max(0, Math.min(1, t));
   return x * x * (3 - 2 * x);
 }
 
 /**
- * Shared 8° / 32° rays for side + catcher (same for the whole loop).
- * At WEDGE_DEPTH (short-screen depth): 8° → 6 ft AGL, 32° → 55 ft AGL.
- * Expand never changes these rays — only azimuth widens after settle.
+ * Shared 8° / 32° rays (whole loop). Heights defined at short-screen depth:
+ * 8° → 6 ft AGL, 32° → 50 ft AGL. Side truncates at 50 ft; after settle,
+ * rays extend outward and azimuth widens — elevations stay locked.
  */
 function sampleLaunch(
   yAtFar: number,
@@ -201,10 +201,17 @@ export default function SuccessWindow({
 }: Props) {
   const t = smoothstep(expandT);
   const fair = expandT > 0.001;
-  const az0 = fair ? WEDGE_AZ0 + (AZ0_FAIR - WEDGE_AZ0) * t : WEDGE_AZ0;
-  const az1 = fair ? WEDGE_AZ1 + (AZ1_FAIR - WEDGE_AZ1) * t : WEDGE_AZ1;
-  /** Fixed for the whole loop — expand changes azimuth only. */
-  const far = WEDGE_FAIR_DEPTH;
+  const az0 = fair
+    ? WEDGE_AZ0 + (WEDGE_AZ0_FAIR - WEDGE_AZ0) * t
+    : WEDGE_AZ0;
+  const az1 = fair
+    ? WEDGE_AZ1 + (WEDGE_AZ1_FAIR - WEDGE_AZ1) * t
+    : WEDGE_AZ1;
+  /** Side = 50 ft; after settle, extend to screens while widening az. */
+  const far = fair
+    ? WEDGE_SURFACE_LENGTH +
+      (WEDGE_FAIR_DEPTH - WEDGE_SURFACE_LENGTH) * t
+    : WEDGE_SURFACE_LENGTH;
   const near = far * 0.08;
   const morphKey = `m${Math.round(t * 24)}-${fair ? "f" : "i"}`;
 
