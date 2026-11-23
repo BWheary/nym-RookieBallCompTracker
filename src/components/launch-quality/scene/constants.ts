@@ -40,11 +40,10 @@ export const LAUNCH = {
 export const WEDGE_LENGTH = 120;
 
 /**
- * Side instructional canopy length (feet). Keeps the 8° far edge slightly
- * above large screen tops (~8 ft): CONTACT.y + d·tan(8°) ≈ 9.4 ft.
- * Catcher view still uses WEDGE_LENGTH for the full window.
+ * Side instructional canopy length (feet) — roughly to the pitcher's mound
+ * base (~60.5 ft), short of the screens. Catcher view still uses WEDGE_LENGTH.
  */
-export const WEDGE_SURFACE_LENGTH = 48;
+export const WEDGE_SURFACE_LENGTH = 50;
 
 /**
  * Competition screens — configurable for later refinement.
