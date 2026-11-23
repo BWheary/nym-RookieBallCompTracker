@@ -47,11 +47,11 @@ export const WEDGE_SURFACE_LENGTH = WEDGE_DEPTH;
 
 /**
  * Absolute AGL heights at WEDGE_DEPTH — locked for the whole loop.
- * 8° on the short-screen height plane; ~52 ft of vertical separation to 32°.
+ * 8° on the short-screen height plane (~6 ft); 32° ~65 ft AGL.
+ * Opening view sets these; expand never changes them.
  */
 export const WEDGE_LOW_Y = 6;
-export const WEDGE_GAP_Y = 52;
-export const WEDGE_HIGH_Y = WEDGE_LOW_Y + WEDGE_GAP_Y; // 58 ft AGL
+export const WEDGE_HIGH_Y = 65;
 
 /**
  * Instructional (pre-expand) azimuth span — ~38° wide, centered on the

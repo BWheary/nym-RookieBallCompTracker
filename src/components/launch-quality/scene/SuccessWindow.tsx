@@ -31,8 +31,8 @@ function smoothstep(t: number) {
 }
 
 /**
- * Shared 8° / 32° rays for side + catcher.
- * Heights at WEDGE_DEPTH: 6 ft (8°) and 58 ft (32°) — 52 ft apart.
+ * Shared 8° / 32° rays for side + catcher (same for the whole loop).
+ * At WEDGE_DEPTH (50 ft): 8° → 6 ft AGL (short-screen plane), 32° → 65 ft.
  * Expand never changes these rays — only azimuth widens.
  */
 function sampleLaunch(
