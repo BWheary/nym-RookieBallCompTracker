@@ -72,8 +72,10 @@ function buildCorridorShell(
     tri(a, c, d);
   };
 
-  // Outer surfaces only (avoid stacking inner radial walls)
-  // Far face
+  // Open corridor: top + bottom + far aperture only.
+  // Skip near face and foul-line fills — those create radial “fan” banding
+  // when looking down the corridor from the catcher view. Sides are lines.
+  // Far face (smooth aperture)
   {
     const ir = radSeg;
     for (let ie = 0; ie < elevSeg; ie++) {
@@ -87,21 +89,7 @@ function buildCorridorShell(
       }
     }
   }
-  // Near face (small opening)
-  {
-    const ir = 0;
-    for (let ie = 0; ie < elevSeg; ie++) {
-      for (let ia = 0; ia < azSeg; ia++) {
-        quad(
-          idx(ir, ie, ia),
-          idx(ir, ie + 1, ia),
-          idx(ir, ie + 1, ia + 1),
-          idx(ir, ie, ia + 1),
-        );
-      }
-    }
-  }
-  // Bottom elev
+  // Bottom elev (8°)
   {
     const ie = 0;
     for (let ir = 0; ir < radSeg; ir++) {
@@ -115,7 +103,7 @@ function buildCorridorShell(
       }
     }
   }
-  // Top elev
+  // Top elev (32°)
   {
     const ie = elevSeg;
     for (let ir = 0; ir < radSeg; ir++) {
@@ -125,19 +113,6 @@ function buildCorridorShell(
           idx(ir + 1, ie, ia),
           idx(ir + 1, ie, ia + 1),
           idx(ir, ie, ia + 1),
-        );
-      }
-    }
-  }
-  // Azimuth walls
-  for (const ia of [0, azSeg]) {
-    for (let ir = 0; ir < radSeg; ir++) {
-      for (let ie = 0; ie < elevSeg; ie++) {
-        quad(
-          idx(ir, ie, ia),
-          idx(ir, ie + 1, ia),
-          idx(ir + 1, ie + 1, ia),
-          idx(ir + 1, ie, ia),
         );
       }
     }
@@ -238,7 +213,7 @@ export default function SuccessWindow({
           color={COLORS.mint}
           transparent
           opacity={INTERIOR_OPACITY * opacity}
-          side={THREE.FrontSide}
+          side={THREE.DoubleSide}
           depthWrite={false}
           toneMapped={false}
         />
