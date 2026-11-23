@@ -22,7 +22,7 @@ function buildSchedule(): Scheduled[] {
   const catalog = buildDemoFlights();
   const out: Scheduled[] = [];
   const interval = 0.55;
-  let t = LOOP.transitionEnd + 0.15;
+  let t = LOOP.expandEnd + 0.15;
   let i = 0;
   while (t < LOOP.flightsEnd - 0.8) {
     out.push({ plan: catalog[i % catalog.length], start: t });
@@ -82,8 +82,7 @@ export default function BallFlights({ successOnly }: Props) {
   const acc = useRef(0);
 
   useFrame((_, delta) => {
-    const active = evaluateTimeline(timeRef.current).flightsActive;
-    if (!active) return;
+    // Always tick so paused seeks (e.g. ?t=) still reveal in-flight trails.
     acc.current += delta;
     if (acc.current > 1 / 28) {
       acc.current = 0;

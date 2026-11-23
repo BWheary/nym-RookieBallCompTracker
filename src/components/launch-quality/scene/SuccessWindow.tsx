@@ -1,7 +1,7 @@
 "use client";
 
 import { Html, Line } from "@react-three/drei";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import {
   COLORS,
@@ -19,6 +19,16 @@ const PERIM_SIDE = "#6fd4ad";
 const FILL_WEDGE = 0.022;
 const FILL_FAIR = 0.07;
 const FILL_FAR = 0.04;
+
+const AZ0_INSTR = 10;
+const AZ1_INSTR = 48;
+const AZ0_FAIR = 0;
+const AZ1_FAIR = 90;
+
+function smoothstep(t: number) {
+  const x = Math.max(0, Math.min(1, t));
+  return x * x * (3 - 2 * x);
+}
 
 /**
  * Point on a launch ray at horizontal ground distance `d`.
@@ -77,7 +87,7 @@ function buildElevSurface(
   return geo;
 }
 
-/** Far aperture between 8° and 32° at fixed horizontal distance (catcher only). */
+/** Far aperture between 8° and 32° at fixed horizontal distance. */
 function buildFarAperture(
   az0: number,
   az1: number,
@@ -174,22 +184,28 @@ function AngleLabel({
 
 type Props = {
   opacity: number;
-  /** Catcher / behind-home: foul-line-to-foul-line full volume. Side: instructional wedge. */
-  fairWide: boolean;
+  /**
+   * 0 = instructional (~50 ft, narrow az), 1 = full foul-line fair window.
+   * Interpolated during catcher settle — never hard-cut mid-frame.
+   */
+  expandT: number;
   presentation?: boolean;
 };
 
 export default function SuccessWindow({
   opacity,
-  fairWide,
+  expandT,
   presentation = false,
 }: Props) {
-  // Instructional side view: narrower wedge. Catcher: full fair territory.
-  const az0 = fairWide ? 0 : 10;
-  const az1 = fairWide ? 90 : 48;
-  // Side: shorter canopy so 8° sits just over screen tops. Catcher: full to screen arc.
-  const far = fairWide ? WEDGE_LENGTH : WEDGE_SURFACE_LENGTH;
+  // Prop is source of truth (parent ticks ~24fps during play; seek updates immediately).
+  const t = smoothstep(expandT);
+  const az0 = AZ0_INSTR + (AZ0_FAIR - AZ0_INSTR) * t;
+  const az1 = AZ1_INSTR + (AZ1_FAIR - AZ1_INSTR) * t;
+  const far =
+    WEDGE_SURFACE_LENGTH + (WEDGE_LENGTH - WEDGE_SURFACE_LENGTH) * t;
   const near = far * 0.08;
+  // Remount drei Lines when the morph step changes (points arrays are new each step).
+  const morphKey = `m${Math.round(t * 24)}`;
 
   const bottomGeo = useMemo(
     () => buildElevSurface(LAUNCH.minDeg, az0, az1, near, far),
@@ -200,9 +216,17 @@ export default function SuccessWindow({
     [az0, az1, near, far],
   );
   const farGeo = useMemo(
-    () => (fairWide ? buildFarAperture(az0, az1, far) : null),
-    [fairWide, az0, az1, far],
+    () => buildFarAperture(az0, az1, far),
+    [az0, az1, far],
   );
+
+  useEffect(() => {
+    return () => {
+      bottomGeo.dispose();
+      topGeo.dispose();
+      farGeo.dispose();
+    };
+  }, [bottomGeo, topGeo, farGeo]);
 
   const perimeter = useMemo(() => {
     const topFar = arcPoints(LAUNCH.maxDeg, az0, az1, far);
@@ -254,12 +278,15 @@ export default function SuccessWindow({
 
   if (opacity < 0.02) return null;
 
-  const fillBase = (fairWide ? FILL_FAIR : FILL_WEDGE) * opacity;
+  const fillBase = (FILL_WEDGE + (FILL_FAIR - FILL_WEDGE) * t) * opacity;
+  const farFill = FILL_FAR * opacity * t;
+  const instrLine = 1 - t;
+  const fairLine = t;
   const labelPx = presentation ? 28 : 18;
 
   return (
     <group>
-      {/* Elev boundary surfaces — very soft on side; fuller in catcher */}
+      {/* Elev boundary surfaces — fill density rises with expand */}
       <mesh geometry={bottomGeo}>
         <meshBasicMaterial
           color={COLORS.mint}
@@ -281,13 +308,13 @@ export default function SuccessWindow({
         />
       </mesh>
 
-      {/* Far aperture fill — catcher / fair-wide only (side stays open) */}
-      {fairWide && farGeo && (
+      {/* Far aperture fill — fades in as the window opens to fair */}
+      {farFill > 0.002 && (
         <mesh geometry={farGeo}>
           <meshBasicMaterial
             color={COLORS.mint}
             transparent
-            opacity={FILL_FAR * opacity}
+            opacity={farFill}
             side={THREE.DoubleSide}
             depthWrite={false}
             toneMapped={false}
@@ -295,95 +322,110 @@ export default function SuccessWindow({
         </mesh>
       )}
 
-      {fairWide ? (
+      {/* Fair closed perimeter — fades in with expand */}
+      {fairLine > 0.02 && (
         <>
           <Line
+            key={`${morphKey}-ft`}
             points={perimeter.topLoop}
             color={PERIM_TOP}
             lineWidth={2.0}
             transparent
-            opacity={0.95 * opacity}
+            opacity={0.95 * opacity * fairLine}
           />
           <Line
+            key={`${morphKey}-fb`}
             points={perimeter.botLoop}
             color={PERIM_BOT}
             lineWidth={1.7}
             transparent
-            opacity={0.9 * opacity}
+            opacity={0.9 * opacity * fairLine}
           />
           <Line
+            key={`${morphKey}-fl`}
             points={perimeter.leftFar}
             color={PERIM_SIDE}
             lineWidth={1.35}
             transparent
-            opacity={0.85 * opacity}
+            opacity={0.85 * opacity * fairLine}
           />
           <Line
+            key={`${morphKey}-fr`}
             points={perimeter.rightFar}
             color={PERIM_SIDE}
             lineWidth={1.35}
             transparent
-            opacity={0.85 * opacity}
+            opacity={0.85 * opacity * fairLine}
           />
         </>
-      ) : (
+      )}
+
+      {/* Instructional open-end wedge — fades out as fair takes over */}
+      {instrLine > 0.02 && (
         <>
-          {/* Side instructional wedge: open ends — no closed far panel */}
           <Line
+            key={`${morphKey}-it`}
             points={perimeter.topFar}
             color={PERIM_TOP}
             lineWidth={1.7}
             transparent
-            opacity={0.75 * opacity}
+            opacity={0.75 * opacity * instrLine}
           />
           <Line
+            key={`${morphKey}-ib`}
             points={perimeter.botFar}
             color={PERIM_BOT}
             lineWidth={1.55}
             transparent
-            opacity={0.72 * opacity}
+            opacity={0.72 * opacity * instrLine}
           />
           <Line
+            key={`${morphKey}-itn`}
             points={perimeter.topNear}
             color={PERIM_TOP}
             lineWidth={1.4}
             transparent
-            opacity={0.55 * opacity}
+            opacity={0.55 * opacity * instrLine}
           />
           <Line
+            key={`${morphKey}-ibn`}
             points={perimeter.botNear}
             color={PERIM_BOT}
             lineWidth={1.25}
             transparent
-            opacity={0.5 * opacity}
+            opacity={0.5 * opacity * instrLine}
           />
           <Line
+            key={`${morphKey}-itl`}
             points={perimeter.topLeft}
             color={PERIM_TOP}
             lineWidth={2.15}
             transparent
-            opacity={0.95 * opacity}
+            opacity={0.95 * opacity * instrLine}
           />
           <Line
+            key={`${morphKey}-itr`}
             points={perimeter.topRight}
             color={PERIM_TOP}
             lineWidth={2.15}
             transparent
-            opacity={0.95 * opacity}
+            opacity={0.95 * opacity * instrLine}
           />
           <Line
+            key={`${morphKey}-ibl`}
             points={perimeter.botLeft}
             color={PERIM_BOT}
             lineWidth={1.95}
             transparent
-            opacity={0.92 * opacity}
+            opacity={0.92 * opacity * instrLine}
           />
           <Line
+            key={`${morphKey}-ibr`}
             points={perimeter.botRight}
             color={PERIM_BOT}
             lineWidth={1.95}
             transparent
-            opacity={0.92 * opacity}
+            opacity={0.92 * opacity * instrLine}
           />
         </>
       )}

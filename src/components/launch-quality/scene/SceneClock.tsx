@@ -48,7 +48,8 @@ export default function SceneClock({
     timeRef.current = (timeRef.current + dt * speed) % LOOP.total;
 
     uiAcc.current += delta;
-    if (uiAcc.current > 0.1) {
+    // ~24fps UI tick so window-expand morph stays smooth (was ~10fps).
+    if (uiAcc.current > 1 / 24) {
       uiAcc.current = 0;
       onUiTick(timeRef.current);
     }

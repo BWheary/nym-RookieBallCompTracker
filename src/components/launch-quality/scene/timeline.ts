@@ -4,6 +4,7 @@ export type Phase =
   | "establish"
   | "wedge"
   | "transition"
+  | "windowExpand"
   | "flights"
   | "return";
 
@@ -16,7 +17,11 @@ export type TimelineState = {
   cameraBlend: number;
   wedgeOpacity: number;
   flightsActive: boolean;
-  fairWindow: boolean;
+  /**
+   * 0 = instructional side wedge, 1 = full foul-line fair window.
+   * Rises only after catcher camera has settled; snaps to 0 on return.
+   */
+  windowExpandT: number;
 };
 
 function clamp01(v: number) {
@@ -38,7 +43,7 @@ export function evaluateTimeline(rawTime: number): TimelineState {
       cameraBlend: 0,
       wedgeOpacity: 0,
       flightsActive: false,
-      fairWindow: false,
+      windowExpandT: 0,
     };
   }
 
@@ -51,7 +56,7 @@ export function evaluateTimeline(rawTime: number): TimelineState {
       cameraBlend: 0,
       wedgeOpacity: clamp01(t * 1.4),
       flightsActive: false,
-      fairWindow: false,
+      windowExpandT: 0,
     };
   }
 
@@ -66,9 +71,22 @@ export function evaluateTimeline(rawTime: number): TimelineState {
       cameraBlend: blend,
       wedgeOpacity: 1,
       flightsActive: false,
-      // Keep instructional wedge for the whole side→catcher move;
-      // open full foul-line window only once catcher view is settled.
-      fairWindow: false,
+      // Keep instructional wedge for the whole side→catcher move.
+      windowExpandT: 0,
+    };
+  }
+
+  if (time < LOOP.expandEnd) {
+    const t = phaseProgress(time, LOOP.transitionEnd, LOOP.expandEnd);
+    return {
+      time,
+      phase: "windowExpand",
+      phaseT: t,
+      cameraBlend: 1,
+      wedgeOpacity: 1,
+      flightsActive: false,
+      // Linear 0→1 here; SuccessWindow applies smoothstep for polish.
+      windowExpandT: t,
     };
   }
 
@@ -76,11 +94,11 @@ export function evaluateTimeline(rawTime: number): TimelineState {
     return {
       time,
       phase: "flights",
-      phaseT: phaseProgress(time, LOOP.transitionEnd, LOOP.flightsEnd),
+      phaseT: phaseProgress(time, LOOP.expandEnd, LOOP.flightsEnd),
       cameraBlend: 1,
       wedgeOpacity: 1,
       flightsActive: true,
-      fairWindow: true,
+      windowExpandT: 1,
     };
   }
 
@@ -93,8 +111,8 @@ export function evaluateTimeline(rawTime: number): TimelineState {
     cameraBlend: blend,
     wedgeOpacity: clamp01(1 - t * 1.2),
     flightsActive: false,
-    // Drop full window immediately when leaving catcher (do not morph mid-blend).
-    fairWindow: false,
+    // Snap back to instructional once return starts (no mid-return full window).
+    windowExpandT: 0,
   };
 }
 

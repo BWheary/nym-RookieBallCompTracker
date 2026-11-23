@@ -73,12 +73,17 @@ export const SCREENS: ScreenDef[] = [
   { id: "1b", size: "large", angleDeg: 6, depth: 118, width: 14, height: 8 },
 ];
 
-/** 36s cinematic timeline (seconds). */
+/**
+ * 36s cinematic timeline (seconds).
+ * After side→catcher camera settles (transitionEnd), hold ~2s while the
+ * instructional wedge morphs foul-line→foul-line (expandEnd), then flights.
+ */
 export const LOOP = {
   total: 36,
   establishEnd: 5,
   wedgeEnd: 12,
   transitionEnd: 16,
+  expandEnd: 18,
   flightsEnd: 29,
   returnEnd: 36,
 } as const;

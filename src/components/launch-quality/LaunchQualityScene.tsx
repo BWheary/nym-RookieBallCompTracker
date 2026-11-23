@@ -24,7 +24,7 @@ function World({
   onUiTick,
   resetToken,
   wedgeOpacity,
-  fairWindow,
+  windowExpandT,
   presentation,
 }: {
   playing: boolean;
@@ -33,7 +33,7 @@ function World({
   onUiTick: (t: number) => void;
   resetToken: number;
   wedgeOpacity: number;
-  fairWindow: boolean;
+  windowExpandT: number;
   presentation: boolean;
 }) {
   return (
@@ -55,7 +55,7 @@ function World({
       <Screens />
       <SuccessWindow
         opacity={wedgeOpacity}
-        fairWide={fairWindow}
+        expandT={windowExpandT}
         presentation={presentation}
       />
       <BallFlights successOnly={false} />
@@ -92,11 +92,26 @@ export default function LaunchQualityScene({ presentation = false }: Props) {
   useEffect(() => {
     if (reducedMotion) {
       setPlaying(false);
-      setSeekTime(LOOP.transitionEnd + 0.5);
+      // Settled catcher with full fair window (post-expand), before flights.
+      setSeekTime(LOOP.expandEnd + 0.5);
       setSeekToken((n) => n + 1);
-      setTime(LOOP.transitionEnd + 0.5);
+      setTime(LOOP.expandEnd + 0.5);
     }
   }, [reducedMotion]);
+
+  // Optional ?t= seek (paused) for stills / cafeteria cueing — not a UI control.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const raw = new URLSearchParams(window.location.search).get("t");
+    if (raw == null || raw === "") return;
+    const t = Number(raw);
+    if (!Number.isFinite(t)) return;
+    const wrapped = ((t % LOOP.total) + LOOP.total) % LOOP.total;
+    setPlaying(false);
+    setSeekTime(wrapped);
+    setSeekToken((n) => n + 1);
+    setTime(wrapped);
+  }, []);
 
   const onUiTick = useCallback((t: number) => {
     setTime(t);
@@ -179,7 +194,7 @@ export default function LaunchQualityScene({ presentation = false }: Props) {
               onUiTick={onUiTick}
               resetToken={resetToken}
               wedgeOpacity={timeline.wedgeOpacity}
-              fairWindow={timeline.fairWindow}
+              windowExpandT={timeline.windowExpandT}
               presentation={presentation}
             />
           </PlaybackProvider>
