@@ -6,12 +6,11 @@ import * as THREE from "three";
 import {
   COLORS,
   CONTACT,
-  LAUNCH,
   WEDGE_AZ0,
   WEDGE_AZ1,
   WEDGE_FAIR_DEPTH,
-  WEDGE_FAIR_HIGH_Y,
-  WEDGE_FAIR_LOW_Y,
+  WEDGE_HIGH_Y,
+  WEDGE_LOW_Y,
   WEDGE_SURFACE_LENGTH,
   degToRad,
 } from "./constants";
@@ -19,7 +18,6 @@ import {
 const PERIM_TOP = "#7ee0b5";
 const PERIM_BOT = "#5ecf9f";
 const PERIM_SIDE = "#6fd4ad";
-/** Soft canopy fill — side wedge stays lighter than catcher volume. */
 const FILL_WEDGE = 0.022;
 const FILL_FAIR = 0.07;
 const FILL_FAR = 0.04;
@@ -33,31 +31,19 @@ function smoothstep(t: number) {
 }
 
 /**
- * Instructional: true launch ray — height = CONTACT.y + d × tan(elev).
+ * Shared 8° / 32° rays for side + catcher.
+ * Heights are defined at WEDGE_FAIR_DEPTH (9 ft / 70 ft AGL); nearer
+ * distances scale along the same ray so both views match.
  */
-function sampleElev(elevDeg: number, azDeg: number, horizDist: number) {
-  const el = degToRad(elevDeg);
-  const az = degToRad(azDeg);
-  return new THREE.Vector3(
-    Math.cos(az) * horizDist,
-    CONTACT.y + horizDist * Math.tan(el),
-    Math.sin(az) * horizDist,
-  );
-}
-
-/**
- * Fair window: constant elevation from contact to a fixed far-edge height
- * (8° → short-screen top, 32° → tan-ratio companion). Far depth is fixed so
- * borders do not climb while azimuth expands.
- */
-function sampleFairEdge(
-  yAtFar: number,
+function sampleLaunch(
+  yAtFairFar: number,
   azDeg: number,
   horizDist: number,
-  far: number,
 ) {
   const az = degToRad(azDeg);
-  const y = CONTACT.y + (yAtFar - CONTACT.y) * (horizDist / Math.max(far, 1e-3));
+  const y =
+    CONTACT.y +
+    (yAtFairFar - CONTACT.y) * (horizDist / Math.max(WEDGE_FAIR_DEPTH, 1e-3));
   return new THREE.Vector3(Math.cos(az) * horizDist, y, Math.sin(az) * horizDist);
 }
 
@@ -203,10 +189,7 @@ function AngleLabel({
 
 type Props = {
   opacity: number;
-  /**
-   * 0 = instructional (~50 ft, narrow az, true tan),
-   * >0 = fair far fixed at short screens; only azimuth widens.
-   */
+  /** 0 = narrow instructional az; 1 = foul-line fair. Far height locked. */
   expandT: number;
   presentation?: boolean;
 };
@@ -217,31 +200,22 @@ export default function SuccessWindow({
   presentation = false,
 }: Props) {
   const t = smoothstep(expandT);
-  /** Once expand begins, lock fair far/heights — never grow vertically. */
   const fair = expandT > 0.001;
-  const az0 = fair
-    ? WEDGE_AZ0 + (AZ0_FAIR - WEDGE_AZ0) * t
-    : WEDGE_AZ0;
-  const az1 = fair
-    ? WEDGE_AZ1 + (AZ1_FAIR - WEDGE_AZ1) * t
-    : WEDGE_AZ1;
+  const az0 = fair ? WEDGE_AZ0 + (AZ0_FAIR - WEDGE_AZ0) * t : WEDGE_AZ0;
+  const az1 = fair ? WEDGE_AZ1 + (AZ1_FAIR - WEDGE_AZ1) * t : WEDGE_AZ1;
+  /** Length changes for open vs fair; heights follow the same rays. */
   const far = fair ? WEDGE_FAIR_DEPTH : WEDGE_SURFACE_LENGTH;
   const near = far * 0.08;
   const morphKey = `m${Math.round(t * 24)}-${fair ? "f" : "i"}`;
 
-  const sampleLow: SampleFn = useMemo(() => {
-    if (fair) {
-      return (az, d) => sampleFairEdge(WEDGE_FAIR_LOW_Y, az, d, far);
-    }
-    return (az, d) => sampleElev(LAUNCH.minDeg, az, d);
-  }, [fair, far]);
-
-  const sampleHigh: SampleFn = useMemo(() => {
-    if (fair) {
-      return (az, d) => sampleFairEdge(WEDGE_FAIR_HIGH_Y, az, d, far);
-    }
-    return (az, d) => sampleElev(LAUNCH.maxDeg, az, d);
-  }, [fair, far]);
+  const sampleLow: SampleFn = useMemo(
+    () => (az, d) => sampleLaunch(WEDGE_LOW_Y, az, d),
+    [],
+  );
+  const sampleHigh: SampleFn = useMemo(
+    () => (az, d) => sampleLaunch(WEDGE_HIGH_Y, az, d),
+    [],
+  );
 
   const bottomGeo = useMemo(
     () => buildElevSurface(sampleLow, az0, az1, near, far),

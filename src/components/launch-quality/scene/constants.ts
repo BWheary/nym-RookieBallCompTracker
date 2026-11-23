@@ -34,20 +34,27 @@ export const LAUNCH = {
 } as const;
 
 /**
- * Side instructional canopy length (feet) — roughly to the pitcher's mound
- * base. Uses true d·tan(θ) so 8° vs 32° read clearly in profile.
+ * Side instructional canopy length (feet) — roughly to the pitcher's mound.
+ * Uses the same 8°/32° rays as the catcher window (truncated length only).
  */
 export const WEDGE_SURFACE_LENGTH = 50;
 
 /**
- * Catcher fair-window far plane: short-screen (SS / 2B) depth.
- * Expand only widens azimuth — this length stays fixed so launch borders
- * do not climb as the window opens foul-line → foul-line.
+ * Catcher fair-window far plane at short-screen (SS / 2B) depth.
+ * Expand widens azimuth only — far depth & border heights stay fixed.
  */
 export const WEDGE_FAIR_DEPTH = 126;
 
-/** @deprecated use WEDGE_FAIR_DEPTH — kept as alias for any straggling imports */
+/** @deprecated use WEDGE_FAIR_DEPTH */
 export const WEDGE_LENGTH = WEDGE_FAIR_DEPTH;
+
+/**
+ * Absolute AGL heights of the launch borders at WEDGE_FAIR_DEPTH.
+ * Matched to real line-drive feel: ~8–10 ft at 8°, ~65–75 ft at 32°.
+ * Side + catcher share these rays so both views agree.
+ */
+export const WEDGE_LOW_Y = 9;
+export const WEDGE_HIGH_Y = 70;
 
 /**
  * Instructional (pre-expand) azimuth span — ~38° wide, centered on the
@@ -84,10 +91,6 @@ export const SCREENS: ScreenDef[] = [
   { id: "1b", size: "large", angleDeg: 6, depth: 118, width: 14, height: 8 },
 ];
 
-/** Short SS / 2B screens — fair window 8° border sits on their tops. */
-export const SHORT_SCREEN_HEIGHT = 6;
-export const SHORT_SCREEN_DEPTH = WEDGE_FAIR_DEPTH;
-
 /**
  * 36s cinematic timeline (seconds).
  * After side→catcher camera settles (transitionEnd), hold ~2s while the
@@ -112,18 +115,6 @@ export function degToRad(d: number) {
 export function radToDeg(r: number) {
   return (r * 180) / Math.PI;
 }
-
-/**
- * Fair-window far-edge heights (feet above ground).
- * Lower (8°) level with short-screen tops; upper (32°) uses the true
- * tan(32°)/tan(8°) span from contact so the angular window stays realistic
- * without the exaggerated climb of d·tan(θ) out to 120+ ft.
- */
-export const WEDGE_FAIR_LOW_Y = SHORT_SCREEN_HEIGHT;
-export const WEDGE_FAIR_HIGH_Y =
-  CONTACT.y +
-  (WEDGE_FAIR_LOW_Y - CONTACT.y) *
-    (Math.tan(degToRad(LAUNCH.maxDeg)) / Math.tan(degToRad(LAUNCH.minDeg)));
 
 /** Point along a bearing from home at distance d (feet), y=0. */
 export function alongBearing(angleDeg: number, distance: number) {
