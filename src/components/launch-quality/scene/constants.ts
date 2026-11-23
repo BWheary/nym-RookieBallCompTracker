@@ -33,12 +33,15 @@ export const LAUNCH = {
   maxDeg: 32,
 } as const;
 
-/** Projection length of the instructional wedge (feet). */
-export const WEDGE_LENGTH = 55;
+/**
+ * Horizontal projection length of the instructional wedge (feet).
+ * Boundary heights use d × tan(θ) from the contact point.
+ */
+export const WEDGE_LENGTH = 78;
 
 /**
  * Competition screens — configurable for later refinement.
- * Depth is distance from home along the screen’s bearing (feet).
+ * Depth is horizontal distance from home along the screen’s bearing (feet).
  * Width / height in feet. angleDeg from +X (1B line) toward +Z (3B line).
  */
 export type ScreenDef = {
@@ -52,16 +55,16 @@ export type ScreenDef = {
 };
 
 /**
- * Outside large screens sit ~5 ft inside foul lines (edge).
- * Center large screen behind 2B. Small screens evenly between.
- * Shared infield-depth alignment (~105 ft).
+ * Just beyond the infield lip (dirt→grass).
+ * 2B is at 90√2 ≈ 127 ft along 45° — CF screen must sit behind it.
+ * Outside larges ~5 ft inside foul lines (nearest edge).
  */
 export const SCREENS: ScreenDef[] = [
-  { id: "3b", size: "large", angleDeg: 82, depth: 105, width: 14, height: 8 },
-  { id: "ss", size: "small", angleDeg: 64, depth: 105, width: 9, height: 6 },
-  { id: "cf", size: "large", angleDeg: 45, depth: 112, width: 14, height: 8 },
-  { id: "2b", size: "small", angleDeg: 26, depth: 105, width: 9, height: 6 },
-  { id: "1b", size: "large", angleDeg: 8, depth: 105, width: 14, height: 8 },
+  { id: "3b", size: "large", angleDeg: 84, depth: 118, width: 14, height: 8 },
+  { id: "ss", size: "small", angleDeg: 64.5, depth: 126, width: 9, height: 6 },
+  { id: "cf", size: "large", angleDeg: 45, depth: 138, width: 14, height: 8 },
+  { id: "2b", size: "small", angleDeg: 25.5, depth: 126, width: 9, height: 6 },
+  { id: "1b", size: "large", angleDeg: 6, depth: 118, width: 14, height: 8 },
 ];
 
 /** 36s cinematic timeline (seconds). */

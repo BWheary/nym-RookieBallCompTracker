@@ -22,16 +22,16 @@ function DiamondLines() {
       <Line points={[first, second]} color={COLORS.wire} lineWidth={1.2} />
       <Line points={[second, third]} color={COLORS.wire} lineWidth={1.2} />
       <Line points={[third, home]} color={COLORS.wire} lineWidth={1.2} />
-      {/* Foul lines stop just past the screen arc */}
+      {/* Foul lines extend just past the screen arc */}
       <Line
-        points={[home, [118, 0.02, 0]]}
+        points={[home, [150, 0.02, 0]]}
         color={COLORS.wireDim}
         lineWidth={0.9}
         transparent
         opacity={0.7}
       />
       <Line
-        points={[home, [0, 0.02, 118]]}
+        points={[home, [0, 0.02, 150]]}
         color={COLORS.wireDim}
         lineWidth={0.9}
         transparent
@@ -113,8 +113,8 @@ function Mound() {
 function FieldGrid() {
   const lines = useMemo(() => {
     const result: [number, number, number][][] = [];
-    // Keep the tactical grid on the infield / screen arc only.
-    const maxDist = 115;
+    // Cover diamond + screen arc (CF screen ~138 ft).
+    const maxDist = 145;
     for (let i = 0; i <= 12; i++) {
       const a = (i / 12) * 90;
       const end = alongBearing(a, maxDist);
@@ -153,8 +153,8 @@ function FieldGrid() {
 
 function GroundPlane() {
   return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[48, -0.02, 48]}>
-      <planeGeometry args={[130, 130]} />
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[55, -0.02, 55]}>
+      <planeGeometry args={[160, 160]} />
       <meshBasicMaterial color={COLORS.field} transparent opacity={0.92} />
     </mesh>
   );

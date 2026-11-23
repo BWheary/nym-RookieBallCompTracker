@@ -97,21 +97,20 @@ export function evaluateTimeline(rawTime: number): TimelineState {
 
 /**
  * First-base side establish / wedge view.
- * ~45 ft up the 1B line (+X), foul (−Z) so all five screens and the
- * 8°–32° wedge stay fully in frame — standing along the 1B side
- * observing hitter launch angle.
+ * ~45 ft up the 1B foul line (+X), slightly foul (−Z), looking across
+ * the diamond so 8° vs 32° separate clearly. Field fills ~70–80% width.
  */
 export const SIDE_CAMERA = {
-  position: [46, 13, -72] as [number, number, number],
-  lookAt: [44, 4.5, 46] as [number, number, number],
-  fov: 66,
+  position: [52, 14, -32] as [number, number, number],
+  lookAt: [38, 7, 38] as [number, number, number],
+  fov: 44,
 };
 
 /** Catcher's perspective behind home plate toward CF. */
 export const CATCHER_CAMERA = {
-  position: [-46, 15, -46] as [number, number, number],
-  lookAt: [55, 24, 55] as [number, number, number],
-  fov: 55,
+  position: [-20, 9, -20] as [number, number, number],
+  lookAt: [62, 14, 62] as [number, number, number],
+  fov: 48,
 };
 
 export function lerp3(
