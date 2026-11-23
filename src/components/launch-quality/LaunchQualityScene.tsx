@@ -1,6 +1,5 @@
 "use client";
 
-import { OrbitControls } from "@react-three/drei";
 import { Canvas } from "@react-three/fiber";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -12,7 +11,7 @@ import { PlaybackProvider } from "./scene/PlaybackContext";
 import SceneClock from "./scene/SceneClock";
 import Screens from "./scene/Screens";
 import SuccessWindow from "./scene/SuccessWindow";
-import { evaluateTimeline } from "./scene/timeline";
+import { evaluateTimeline, SIDE_CAMERA } from "./scene/timeline";
 
 type Props = {
   presentation?: boolean;
@@ -20,26 +19,18 @@ type Props = {
 
 function World({
   playing,
-  speed,
   seekTime,
   seekToken,
   onUiTick,
-  autoCamera,
   resetToken,
-  successOnly,
-  allowOrbit,
   wedgeOpacity,
   fairWindow,
 }: {
   playing: boolean;
-  speed: number;
   seekTime: number;
   seekToken: number;
   onUiTick: (t: number) => void;
-  autoCamera: boolean;
   resetToken: number;
-  successOnly: boolean;
-  allowOrbit: boolean;
   wedgeOpacity: number;
   fairWindow: boolean;
 }) {
@@ -51,26 +42,17 @@ function World({
 
       <SceneClock
         playing={playing}
-        speed={speed}
+        speed={1}
         seekTime={seekTime}
         seekToken={seekToken}
         onUiTick={onUiTick}
       />
-      <CinematicCamera autoCamera={autoCamera} resetToken={resetToken} />
-      {allowOrbit && !autoCamera && (
-        <OrbitControls
-          makeDefault
-          enablePan={false}
-          minDistance={25}
-          maxDistance={160}
-          target={[40, 4, 40]}
-        />
-      )}
+      <CinematicCamera resetToken={resetToken} />
 
       <FieldGeometry />
       <Screens />
       <SuccessWindow opacity={wedgeOpacity} fairWide={fairWindow} />
-      <BallFlights successOnly={successOnly} />
+      <BallFlights successOnly={false} />
 
       <mesh position={[0, 2.7, 0]}>
         <sphereGeometry args={[0.35, 12, 12]} />
@@ -96,9 +78,6 @@ export default function LaunchQualityScene({ presentation = false }: Props) {
   const reducedMotion = usePrefersReducedMotion();
   const [time, setTime] = useState(0);
   const [playing, setPlaying] = useState(!reducedMotion);
-  const [speed, setSpeed] = useState(1);
-  const [successOnly, setSuccessOnly] = useState(false);
-  const [autoCamera, setAutoCamera] = useState(!reducedMotion);
   const [seekTime, setSeekTime] = useState(0);
   const [seekToken, setSeekToken] = useState(0);
   const [resetToken, setResetToken] = useState(0);
@@ -107,7 +86,6 @@ export default function LaunchQualityScene({ presentation = false }: Props) {
   useEffect(() => {
     if (reducedMotion) {
       setPlaying(false);
-      setAutoCamera(false);
       setSeekTime(LOOP.transitionEnd + 0.5);
       setSeekToken((n) => n + 1);
       setTime(LOOP.transitionEnd + 0.5);
@@ -123,17 +101,7 @@ export default function LaunchQualityScene({ presentation = false }: Props) {
     setSeekToken((n) => n + 1);
     setTime(0);
     setPlaying(true);
-    setAutoCamera(true);
     setResetToken((n) => n + 1);
-  };
-
-  const resetCamera = () => {
-    setAutoCamera(true);
-    setResetToken((n) => n + 1);
-  };
-
-  const cycleSpeed = () => {
-    setSpeed((s) => (s === 1 ? 0.5 : s === 0.5 ? 1.5 : 1));
   };
 
   const captureStill = async () => {
@@ -189,8 +157,8 @@ export default function LaunchQualityScene({ presentation = false }: Props) {
       >
         <Canvas
           camera={{
-            position: [52, 14, -32],
-            fov: 44,
+            position: [...SIDE_CAMERA.position],
+            fov: SIDE_CAMERA.fov,
             near: 0.1,
             far: 500,
           }}
@@ -200,14 +168,10 @@ export default function LaunchQualityScene({ presentation = false }: Props) {
           <PlaybackProvider>
             <World
               playing={playing}
-              speed={speed}
               seekTime={seekTime}
               seekToken={seekToken}
               onUiTick={onUiTick}
-              autoCamera={autoCamera}
               resetToken={resetToken}
-              successOnly={successOnly}
-              allowOrbit={!presentation}
               wedgeOpacity={timeline.wedgeOpacity}
               fairWindow={timeline.fairWindow}
             />
@@ -239,58 +203,11 @@ export default function LaunchQualityScene({ presentation = false }: Props) {
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-[#445066]">
             <button
               type="button"
-              onClick={() => setPlaying((p) => !p)}
-              className="font-medium text-mets-navy transition-opacity hover:opacity-70"
-            >
-              {playing ? "Pause" : "Play"}
-            </button>
-            <span className="text-[#002d72]/15">|</span>
-            <button
-              type="button"
               onClick={restart}
               className="font-medium text-mets-navy transition-opacity hover:opacity-70"
             >
               Restart loop
             </button>
-            <span className="text-[#002d72]/15">|</span>
-            <button
-              type="button"
-              onClick={resetCamera}
-              className="font-medium text-mets-navy transition-opacity hover:opacity-70"
-            >
-              Reset camera
-            </button>
-            <span className="text-[#002d72]/15">|</span>
-            <button
-              type="button"
-              onClick={() => setSuccessOnly((v) => !v)}
-              className={`font-medium transition-opacity hover:opacity-70 ${
-                successOnly ? "text-[#2f9d5b]" : "text-mets-navy"
-              }`}
-            >
-              {successOnly ? "Successful only" : "All flights"}
-            </button>
-            <span className="text-[#002d72]/15">|</span>
-            <button
-              type="button"
-              onClick={cycleSpeed}
-              className="font-medium tabular-nums text-mets-navy transition-opacity hover:opacity-70"
-            >
-              {speed.toFixed(1)}x
-            </button>
-            <span className="text-[#002d72]/15">|</span>
-            <button
-              type="button"
-              onClick={() => setAutoCamera((v) => !v)}
-              className={`font-medium transition-opacity hover:opacity-70 ${
-                autoCamera ? "text-mets-navy" : "text-[#2f6bff]"
-              }`}
-            >
-              {autoCamera ? "Auto camera" : "Orbit camera"}
-            </button>
-            <span className="ml-auto tabular-nums text-[11px] text-[#8a93a3]">
-              {timeline.phase} · {time.toFixed(1)}s / {LOOP.total}s
-            </span>
           </div>
 
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-[#667084]">

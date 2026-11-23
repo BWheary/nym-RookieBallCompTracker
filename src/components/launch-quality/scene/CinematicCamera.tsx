@@ -12,19 +12,17 @@ import {
 } from "./timeline";
 
 type Props = {
-  autoCamera: boolean;
   resetToken: number;
 };
 
-export default function CinematicCamera({ autoCamera, resetToken }: Props) {
+/** Always drives the cinematic side ↔ catcher sequence (no manual orbit). */
+export default function CinematicCamera({ resetToken }: Props) {
   const { camera } = useThree();
   const timeRef = usePlaybackTimeRef();
   const look = useRef(new THREE.Vector3(...SIDE_CAMERA.lookAt));
   void resetToken;
 
   useFrame(() => {
-    if (!autoCamera) return;
-
     const timeline = evaluateTimeline(timeRef.current);
     const blend = timeline.cameraBlend;
     const pos = lerp3(SIDE_CAMERA.position, CATCHER_CAMERA.position, blend);
