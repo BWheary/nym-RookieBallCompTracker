@@ -9,7 +9,9 @@ import {
   LAUNCH,
   WEDGE_AZ0,
   WEDGE_AZ1,
-  WEDGE_LENGTH,
+  WEDGE_FAIR_DEPTH,
+  WEDGE_FAIR_HIGH_Y,
+  WEDGE_FAIR_LOW_Y,
   WEDGE_SURFACE_LENGTH,
   degToRad,
 } from "./constants";
@@ -31,10 +33,9 @@ function smoothstep(t: number) {
 }
 
 /**
- * Point on a launch ray at horizontal ground distance `d`.
- * height = d × tan(elev) — angles relative to the horizontal plane.
+ * Instructional: true launch ray — height = CONTACT.y + d × tan(elev).
  */
-function samplePoint(elevDeg: number, azDeg: number, horizDist: number) {
+function sampleElev(elevDeg: number, azDeg: number, horizDist: number) {
   const el = degToRad(elevDeg);
   const az = degToRad(azDeg);
   return new THREE.Vector3(
@@ -44,9 +45,26 @@ function samplePoint(elevDeg: number, azDeg: number, horizDist: number) {
   );
 }
 
-/** Continuous elev=const canopy (indexed) across azimuth × horizontal range. */
+/**
+ * Fair window: constant elevation from contact to a fixed far-edge height
+ * (8° → short-screen top, 32° → tan-ratio companion). Far depth is fixed so
+ * borders do not climb while azimuth expands.
+ */
+function sampleFairEdge(
+  yAtFar: number,
+  azDeg: number,
+  horizDist: number,
+  far: number,
+) {
+  const az = degToRad(azDeg);
+  const y = CONTACT.y + (yAtFar - CONTACT.y) * (horizDist / Math.max(far, 1e-3));
+  return new THREE.Vector3(Math.cos(az) * horizDist, y, Math.sin(az) * horizDist);
+}
+
+type SampleFn = (azDeg: number, horizDist: number) => THREE.Vector3;
+
 function buildElevSurface(
-  elevDeg: number,
+  sample: SampleFn,
   az0: number,
   az1: number,
   near: number,
@@ -62,7 +80,7 @@ function buildElevSurface(
     const d = near + ((far - near) * i) / radSeg;
     for (let j = 0; j <= azSeg; j++) {
       const az = az0 + ((az1 - az0) * j) / azSeg;
-      const p = samplePoint(elevDeg, az, d);
+      const p = sample(az, d);
       positions.push(p.x, p.y, p.z);
     }
   }
@@ -87,8 +105,9 @@ function buildElevSurface(
   return geo;
 }
 
-/** Far aperture between 8° and 32° at fixed horizontal distance. */
 function buildFarAperture(
+  sampleLow: SampleFn,
+  sampleHigh: SampleFn,
   az0: number,
   az1: number,
   far: number,
@@ -100,12 +119,16 @@ function buildFarAperture(
   const cols = azSeg + 1;
 
   for (let ie = 0; ie <= elevSeg; ie++) {
-    const elev =
-      LAUNCH.minDeg + ((LAUNCH.maxDeg - LAUNCH.minDeg) * ie) / elevSeg;
+    const u = ie / elevSeg;
     for (let j = 0; j <= azSeg; j++) {
       const az = az0 + ((az1 - az0) * j) / azSeg;
-      const p = samplePoint(elev, az, far);
-      positions.push(p.x, p.y, p.z);
+      const lo = sampleLow(az, far);
+      const hi = sampleHigh(az, far);
+      positions.push(
+        lo.x + (hi.x - lo.x) * u,
+        lo.y + (hi.y - lo.y) * u,
+        lo.z + (hi.z - lo.z) * u,
+      );
     }
   }
 
@@ -130,7 +153,7 @@ function buildFarAperture(
 }
 
 function arcPoints(
-  elevDeg: number,
+  sample: SampleFn,
   az0: number,
   az1: number,
   dist: number,
@@ -138,15 +161,11 @@ function arcPoints(
 ) {
   const pts: THREE.Vector3[] = [];
   for (let i = 0; i <= steps; i++) {
-    pts.push(samplePoint(elevDeg, az0 + ((az1 - az0) * i) / steps, dist));
+    pts.push(sample(az0 + ((az1 - az0) * i) / steps, dist));
   }
   return pts;
 }
 
-/**
- * DOM/Html labels — always screen-aligned and readable from side + catcher.
- * (Troika Text / billboards were mirroring from the 1B side camera.)
- */
 function AngleLabel({
   position,
   color,
@@ -185,8 +204,8 @@ function AngleLabel({
 type Props = {
   opacity: number;
   /**
-   * 0 = instructional (~50 ft, narrow az), 1 = full foul-line fair window.
-   * Interpolated during catcher settle — never hard-cut mid-frame.
+   * 0 = instructional (~50 ft, narrow az, true tan),
+   * >0 = fair far fixed at short screens; only azimuth widens.
    */
   expandT: number;
   presentation?: boolean;
@@ -197,27 +216,44 @@ export default function SuccessWindow({
   expandT,
   presentation = false,
 }: Props) {
-  // Prop is source of truth (parent ticks ~24fps during play; seek updates immediately).
   const t = smoothstep(expandT);
-  const az0 = WEDGE_AZ0 + (AZ0_FAIR - WEDGE_AZ0) * t;
-  const az1 = WEDGE_AZ1 + (AZ1_FAIR - WEDGE_AZ1) * t;
-  const far =
-    WEDGE_SURFACE_LENGTH + (WEDGE_LENGTH - WEDGE_SURFACE_LENGTH) * t;
+  /** Once expand begins, lock fair far/heights — never grow vertically. */
+  const fair = expandT > 0.001;
+  const az0 = fair
+    ? WEDGE_AZ0 + (AZ0_FAIR - WEDGE_AZ0) * t
+    : WEDGE_AZ0;
+  const az1 = fair
+    ? WEDGE_AZ1 + (AZ1_FAIR - WEDGE_AZ1) * t
+    : WEDGE_AZ1;
+  const far = fair ? WEDGE_FAIR_DEPTH : WEDGE_SURFACE_LENGTH;
   const near = far * 0.08;
-  // Remount drei Lines when the morph step changes (points arrays are new each step).
-  const morphKey = `m${Math.round(t * 24)}`;
+  const morphKey = `m${Math.round(t * 24)}-${fair ? "f" : "i"}`;
+
+  const sampleLow: SampleFn = useMemo(() => {
+    if (fair) {
+      return (az, d) => sampleFairEdge(WEDGE_FAIR_LOW_Y, az, d, far);
+    }
+    return (az, d) => sampleElev(LAUNCH.minDeg, az, d);
+  }, [fair, far]);
+
+  const sampleHigh: SampleFn = useMemo(() => {
+    if (fair) {
+      return (az, d) => sampleFairEdge(WEDGE_FAIR_HIGH_Y, az, d, far);
+    }
+    return (az, d) => sampleElev(LAUNCH.maxDeg, az, d);
+  }, [fair, far]);
 
   const bottomGeo = useMemo(
-    () => buildElevSurface(LAUNCH.minDeg, az0, az1, near, far),
-    [az0, az1, near, far],
+    () => buildElevSurface(sampleLow, az0, az1, near, far),
+    [sampleLow, az0, az1, near, far],
   );
   const topGeo = useMemo(
-    () => buildElevSurface(LAUNCH.maxDeg, az0, az1, near, far),
-    [az0, az1, near, far],
+    () => buildElevSurface(sampleHigh, az0, az1, near, far),
+    [sampleHigh, az0, az1, near, far],
   );
   const farGeo = useMemo(
-    () => buildFarAperture(az0, az1, far),
-    [az0, az1, far],
+    () => buildFarAperture(sampleLow, sampleHigh, az0, az1, far),
+    [sampleLow, sampleHigh, az0, az1, far],
   );
 
   useEffect(() => {
@@ -229,14 +265,14 @@ export default function SuccessWindow({
   }, [bottomGeo, topGeo, farGeo]);
 
   const perimeter = useMemo(() => {
-    const topFar = arcPoints(LAUNCH.maxDeg, az0, az1, far);
-    const botFar = arcPoints(LAUNCH.minDeg, az0, az1, far);
-    const topNear = arcPoints(LAUNCH.maxDeg, az0, az1, near);
-    const botNear = arcPoints(LAUNCH.minDeg, az0, az1, near);
+    const topFar = arcPoints(sampleHigh, az0, az1, far);
+    const botFar = arcPoints(sampleLow, az0, az1, far);
+    const topNear = arcPoints(sampleHigh, az0, az1, near);
+    const botNear = arcPoints(sampleLow, az0, az1, near);
 
-    const ray = (elev: number, az: number) => [
-      samplePoint(elev, az, near),
-      samplePoint(elev, az, far),
+    const ray = (sample: SampleFn, az: number) => [
+      sample(az, near),
+      sample(az, far),
     ];
 
     const midAz = (az0 + az1) / 2;
@@ -247,46 +283,39 @@ export default function SuccessWindow({
       botFar,
       topNear,
       botNear,
-      topLeft: ray(LAUNCH.maxDeg, az0),
-      topRight: ray(LAUNCH.maxDeg, az1),
-      botLeft: ray(LAUNCH.minDeg, az0),
-      botRight: ray(LAUNCH.minDeg, az1),
+      topLeft: ray(sampleHigh, az0),
+      topRight: ray(sampleHigh, az1),
+      botLeft: ray(sampleLow, az0),
+      botRight: ray(sampleLow, az1),
       topLoop: [
         ...topNear,
-        ...ray(LAUNCH.maxDeg, az1).slice(1),
+        ...ray(sampleHigh, az1).slice(1),
         ...[...topFar].reverse(),
-        ...ray(LAUNCH.maxDeg, az0).slice(1).reverse(),
+        ...ray(sampleHigh, az0).slice(1).reverse(),
       ],
       botLoop: [
         ...botNear,
-        ...ray(LAUNCH.minDeg, az1).slice(1),
+        ...ray(sampleLow, az1).slice(1),
         ...[...botFar].reverse(),
-        ...ray(LAUNCH.minDeg, az0).slice(1).reverse(),
+        ...ray(sampleLow, az0).slice(1).reverse(),
       ],
-      leftFar: [
-        samplePoint(LAUNCH.minDeg, az0, far),
-        samplePoint(LAUNCH.maxDeg, az0, far),
-      ],
-      rightFar: [
-        samplePoint(LAUNCH.minDeg, az1, far),
-        samplePoint(LAUNCH.maxDeg, az1, far),
-      ],
-      midBot: samplePoint(LAUNCH.minDeg, midAz, labelDist),
-      midTop: samplePoint(LAUNCH.maxDeg, midAz, labelDist),
+      leftFar: [sampleLow(az0, far), sampleHigh(az0, far)],
+      rightFar: [sampleLow(az1, far), sampleHigh(az1, far)],
+      midBot: sampleLow(midAz, labelDist),
+      midTop: sampleHigh(midAz, labelDist),
     };
-  }, [az0, az1, near, far]);
+  }, [sampleLow, sampleHigh, az0, az1, near, far]);
 
   if (opacity < 0.02) return null;
 
   const fillBase = (FILL_WEDGE + (FILL_FAIR - FILL_WEDGE) * t) * opacity;
   const farFill = FILL_FAR * opacity * t;
-  const instrLine = 1 - t;
-  const fairLine = t;
+  const instrLine = fair ? 1 - t : 1;
+  const fairLine = fair ? t : 0;
   const labelPx = presentation ? 28 : 18;
 
   return (
     <group>
-      {/* Elev boundary surfaces — fill density rises with expand */}
       <mesh geometry={bottomGeo}>
         <meshBasicMaterial
           color={COLORS.mint}
@@ -308,7 +337,6 @@ export default function SuccessWindow({
         />
       </mesh>
 
-      {/* Far aperture fill — fades in as the window opens to fair */}
       {farFill > 0.002 && (
         <mesh geometry={farGeo}>
           <meshBasicMaterial
@@ -322,7 +350,6 @@ export default function SuccessWindow({
         </mesh>
       )}
 
-      {/* Fair closed perimeter — fades in with expand */}
       {fairLine > 0.02 && (
         <>
           <Line
@@ -360,7 +387,6 @@ export default function SuccessWindow({
         </>
       )}
 
-      {/* Instructional open-end wedge — fades out as fair takes over */}
       {instrLine > 0.02 && (
         <>
           <Line
