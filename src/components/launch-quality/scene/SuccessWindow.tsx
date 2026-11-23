@@ -31,7 +31,7 @@ function smoothstep(t: number) {
 
 /**
  * Shared 8° / 32° rays for side + catcher.
- * Heights are defined at WEDGE_FAIR_DEPTH (9 ft / 70 ft AGL); nearer
+ * Heights are defined at WEDGE_FAIR_DEPTH (6 ft / 65 ft AGL); nearer
  * distances scale along the same ray so both views match.
  */
 function sampleLaunch(
