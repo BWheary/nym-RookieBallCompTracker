@@ -96,22 +96,21 @@ export function evaluateTimeline(rawTime: number): TimelineState {
 }
 
 /**
- * 3B dugout establish / wedge view.
- * Foul of the home→3B baseline midpoint (~45 ft), dugout eye-height,
- * pulled back / widened so all five competition screens stay in frame
- * while the look stays across the diamond for the launch-angle profile.
+ * Third-base side establish / wedge view.
+ * Outside the 3B foul line so home → bases → five screens fill the frame
+ * without empty grid margins or clipping the near screen arc.
  */
 export const SIDE_CAMERA = {
-  position: [-46, 8, 52] as [number, number, number],
-  lookAt: [32, 8, 62] as [number, number, number],
-  fov: 62,
+  position: [-46, 34, 124] as [number, number, number],
+  lookAt: [50, 1, 44] as [number, number, number],
+  fov: 36,
 };
 
-/** Catcher's perspective behind home plate toward CF — pulled back for high arcs. */
+/** Catcher's perspective behind home plate toward CF. */
 export const CATCHER_CAMERA = {
-  position: [-30, 11, -30] as [number, number, number],
-  lookAt: [62, 16, 62] as [number, number, number],
-  fov: 58,
+  position: [-14, 6.2, -14] as [number, number, number],
+  lookAt: [72, 5, 72] as [number, number, number],
+  fov: 48,
 };
 
 export function lerp3(
