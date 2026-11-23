@@ -31,18 +31,18 @@ function smoothstep(t: number) {
 
 /**
  * Shared 8° / 32° rays for side + catcher.
- * Heights are defined at WEDGE_FAIR_DEPTH (6 ft / 65 ft AGL); nearer
- * distances scale along the same ray so both views match.
+ * Heights are defined at WEDGE_DEPTH (6 ft / 65 ft AGL at ~50 ft).
+ * Expand never changes these rays — only azimuth widens.
  */
 function sampleLaunch(
-  yAtFairFar: number,
+  yAtFar: number,
   azDeg: number,
   horizDist: number,
 ) {
   const az = degToRad(azDeg);
   const y =
     CONTACT.y +
-    (yAtFairFar - CONTACT.y) * (horizDist / Math.max(WEDGE_FAIR_DEPTH, 1e-3));
+    (yAtFar - CONTACT.y) * (horizDist / Math.max(WEDGE_FAIR_DEPTH, 1e-3));
   return new THREE.Vector3(Math.cos(az) * horizDist, y, Math.sin(az) * horizDist);
 }
 

@@ -34,20 +34,20 @@ export const LAUNCH = {
 } as const;
 
 /**
- * Far plane of the success window — short-screen (SS / 2B) depth.
- * Used for BOTH the opening side view and catcher view so 8°/32° never
- * change when the window expands foul-line → foul-line (azimuth only).
+ * Far plane of the success window — ~50 ft (base of the mound).
+ * Same length for opening side view and catcher view. Expand only widens
+ * azimuth (foul-line → foul-line); depth and border heights never change.
  */
-export const WEDGE_FAIR_DEPTH = 126;
+export const WEDGE_DEPTH = 50;
 
-/** @deprecated alias */
-export const WEDGE_LENGTH = WEDGE_FAIR_DEPTH;
-/** @deprecated length no longer shortens on the side — angles stay locked */
-export const WEDGE_SURFACE_LENGTH = WEDGE_FAIR_DEPTH;
+/** @deprecated aliases — all resolve to the locked mound-base depth */
+export const WEDGE_FAIR_DEPTH = WEDGE_DEPTH;
+export const WEDGE_LENGTH = WEDGE_DEPTH;
+export const WEDGE_SURFACE_LENGTH = WEDGE_DEPTH;
 
 /**
- * Absolute AGL heights at WEDGE_FAIR_DEPTH — locked for the whole loop.
- * 8° level with short-screen tops; 32° ~65 ft.
+ * Absolute AGL heights at WEDGE_DEPTH — locked for the whole loop.
+ * 8° on the short-screen height plane; 32° ~65 ft.
  */
 export const WEDGE_LOW_Y = 6;
 export const WEDGE_HIGH_Y = 65;
