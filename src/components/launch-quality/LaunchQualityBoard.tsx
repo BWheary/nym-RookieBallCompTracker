@@ -20,7 +20,7 @@ import { COMPLEX_LABELS } from "@/lib/types";
 const LaunchQualityScene = dynamic(() => import("./LaunchQualityScene"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-[280px] w-full items-center justify-center rounded-2xl border border-[#002d72]/10 bg-[#e8eef4] text-sm text-[#6b7380] sm:h-[360px] lg:h-[420px]">
+    <div className="flex h-[320px] w-full items-center justify-center rounded-2xl border border-[#002d72]/10 bg-[#e8eef4] text-sm text-[#6b7380] sm:h-[420px] lg:h-[520px]">
       Loading launch visual…
     </div>
   ),
@@ -102,7 +102,7 @@ export default function LaunchQualityBoard() {
           ← Rookie Ball Competition Tracker
         </Link>
 
-        <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.9fr)] lg:items-start">
+        <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1.85fr)_minmax(280px,1fr)] lg:items-start lg:gap-6">
           <section>
             <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#2f6bff]">
               Launch Quality · {COMPLEX_LABELS[complex]}
