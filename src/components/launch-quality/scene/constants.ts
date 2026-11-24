@@ -93,7 +93,7 @@ export const SCREENS: ScreenDef[] = [
 /**
  * 36s cinematic timeline (seconds).
  * Side sets locked 8°/32° → camera transitions with narrow window →
- * only after catcher settle does azimuth expand (expandEnd) → flights.
+ * expand after catcher settle → flights → window regresses to wedges → outro.
  */
 export const LOOP = {
   total: 36,
@@ -102,6 +102,8 @@ export const LOOP = {
   transitionEnd: 16,
   expandEnd: 18,
   flightsEnd: 29,
+  /** Fair window collapses back to instructional wedge (post-flights). */
+  regressEnd: 32,
   returnEnd: 36,
 } as const;
 

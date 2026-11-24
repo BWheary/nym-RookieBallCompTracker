@@ -6,6 +6,7 @@ export type Phase =
   | "transition"
   | "windowExpand"
   | "flights"
+  | "windowRegress"
   | "return";
 
 export type TimelineState = {
@@ -19,7 +20,7 @@ export type TimelineState = {
   flightsActive: boolean;
   /**
    * 0 = instructional side wedge, 1 = full foul-line fair window.
-   * Rises only after catcher camera has settled; snaps to 0 on return.
+   * Rises after catcher settle; falls 1→0 after flights (regress into wedges).
    */
   windowExpandT: number;
 };
@@ -102,7 +103,21 @@ export function evaluateTimeline(rawTime: number): TimelineState {
     };
   }
 
-  const t = phaseProgress(time, LOOP.flightsEnd, LOOP.returnEnd);
+  if (time < LOOP.regressEnd) {
+    const t = phaseProgress(time, LOOP.flightsEnd, LOOP.regressEnd);
+    return {
+      time,
+      phase: "windowRegress",
+      phaseT: t,
+      cameraBlend: 1,
+      wedgeOpacity: 1,
+      flightsActive: false,
+      // Reverse of expand: fair window → instructional wedge (length + width).
+      windowExpandT: 1 - t,
+    };
+  }
+
+  const t = phaseProgress(time, LOOP.regressEnd, LOOP.returnEnd);
   const blend = 1 - t * t * (3 - 2 * t);
   return {
     time,
@@ -111,7 +126,6 @@ export function evaluateTimeline(rawTime: number): TimelineState {
     cameraBlend: blend,
     wedgeOpacity: clamp01(1 - t * 1.2),
     flightsActive: false,
-    // Snap back to instructional once return starts (no mid-return full window).
     windowExpandT: 0,
   };
 }
