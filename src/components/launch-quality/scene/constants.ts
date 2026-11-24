@@ -34,24 +34,19 @@ export const LAUNCH = {
 } as const;
 
 /**
- * Side/Open: length 50 ft. Expand grows length → short-screen depth and width;
- * elevations stay locked (same rays the whole loop — no height retilt).
+ * Side/Open: length 50 ft. Expand grows length → short-screen depth and width.
+ * Far aperture world heights stay fixed the whole loop (no lift).
  */
 export const WEDGE_SURFACE_LENGTH = 50;
 export const WEDGE_FAIR_DEPTH = 126;
 export const WEDGE_LENGTH = WEDGE_FAIR_DEPTH;
 
 /**
- * Border heights (AGL), locked for the whole loop.
- * 8° aims through short-screen tops (6 ft at 126 ft) in every phase —
- * Side is a shorter segment of that same ray.
- * 32° ≈ 50 ft AGL at the same depth.
+ * Far-aperture border heights (AGL) — constant for Side through Expand.
+ * Bottom ray stuck to short-screen tops; top ray at desired high bound.
  */
 export const WEDGE_LOW_Y = 6;
 export const WEDGE_HIGH_Y = 50;
-/** Reference depth for both elevation rays = short-screen depth. */
-export const WEDGE_LOW_REF_DEPTH = WEDGE_FAIR_DEPTH;
-export const WEDGE_HIGH_REF_DEPTH = WEDGE_FAIR_DEPTH;
 
 /**
  * Instructional (pre-expand) azimuth — centered on 45°.
