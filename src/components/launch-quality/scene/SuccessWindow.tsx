@@ -11,7 +11,9 @@ import {
   WEDGE_AZ1,
   WEDGE_AZ1_FAIR,
   WEDGE_FAIR_DEPTH,
+  WEDGE_HIGH_REF_DEPTH,
   WEDGE_HIGH_Y,
+  WEDGE_LOW_REF_DEPTH,
   WEDGE_LOW_Y,
   WEDGE_SURFACE_LENGTH,
   degToRad,
@@ -31,20 +33,20 @@ function smoothstep(t: number) {
 }
 
 /**
- * Ray from contact to the current far aperture at a fixed world height.
- * Far-edge Y stays constant as length grows (no lift through expand) —
- * bottom stuck at short-screen tops, top at the desired high bound.
+ * Elevation ray from contact through (refDepth, yAtRef).
+ * 8° is locked through the short-screen tops for the whole loop — Side is
+ * only a shorter draw of that same ray (no late lift / retilt).
  */
 function sampleLaunch(
-  yAtFar: number,
-  farDepth: number,
+  yAtRef: number,
+  refDepth: number,
   azDeg: number,
   horizDist: number,
 ) {
   const az = degToRad(azDeg);
   const y =
     CONTACT.y +
-    (yAtFar - CONTACT.y) * (horizDist / Math.max(farDepth, 1e-3));
+    (yAtRef - CONTACT.y) * (horizDist / Math.max(refDepth, 1e-3));
   return new THREE.Vector3(Math.cos(az) * horizDist, y, Math.sin(az) * horizDist);
 }
 
@@ -209,8 +211,9 @@ export default function SuccessWindow({
     ? WEDGE_AZ1 + (WEDGE_AZ1_FAIR - WEDGE_AZ1) * t
     : WEDGE_AZ1;
   /**
-   * Expand grows length (50 → screen depth) and width only.
-   * Far aperture heights stay fixed: bottom = short-screen tops, top = high bound.
+   * Elevation rays stay locked for the whole loop.
+   * Expand only grows length (50 → screen depth) and width (az) together —
+   * never a depth snap that reads as a height / trajectory retilt.
    */
   const far =
     WEDGE_SURFACE_LENGTH +
@@ -219,12 +222,14 @@ export default function SuccessWindow({
   const morphKey = `m${Math.round(t * 24)}-${fair ? "f" : "i"}`;
 
   const sampleLow: SampleFn = useMemo(
-    () => (az, d) => sampleLaunch(WEDGE_LOW_Y, far, az, d),
-    [far],
+    () => (az, d) =>
+      sampleLaunch(WEDGE_LOW_Y, WEDGE_LOW_REF_DEPTH, az, d),
+    [],
   );
   const sampleHigh: SampleFn = useMemo(
-    () => (az, d) => sampleLaunch(WEDGE_HIGH_Y, far, az, d),
-    [far],
+    () => (az, d) =>
+      sampleLaunch(WEDGE_HIGH_Y, WEDGE_HIGH_REF_DEPTH, az, d),
+    [],
   );
 
   const bottomGeo = useMemo(
