@@ -43,11 +43,17 @@ export const WEDGE_FAIR_DEPTH = 126;
 export const WEDGE_LENGTH = WEDGE_FAIR_DEPTH;
 
 /**
- * Absolute AGL heights at WEDGE_FAIR_DEPTH — locked for the whole loop.
- * 8° = short-screen top plane (6 ft); 32° ≈ 50 ft AGL.
+ * Border heights (AGL), locked for the whole loop.
+ * 8° reaches short-screen top height (6 ft) at the OPENING far (50 ft) so the
+ * open-angle view already matches the nets — no late lift before transition.
+ * 32° stays ~50 ft AGL at short-screen depth.
  */
 export const WEDGE_LOW_Y = 6;
 export const WEDGE_HIGH_Y = 50;
+/** Reference depth for the 8° ray (opening far). */
+export const WEDGE_LOW_REF_DEPTH = WEDGE_SURFACE_LENGTH;
+/** Reference depth for the 32° ray (fair / screen depth). */
+export const WEDGE_HIGH_REF_DEPTH = WEDGE_FAIR_DEPTH;
 
 /**
  * Instructional (pre-expand) azimuth — centered on 45°.

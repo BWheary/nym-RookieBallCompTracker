@@ -11,7 +11,9 @@ import {
   WEDGE_AZ1,
   WEDGE_AZ1_FAIR,
   WEDGE_FAIR_DEPTH,
+  WEDGE_HIGH_REF_DEPTH,
   WEDGE_HIGH_Y,
+  WEDGE_LOW_REF_DEPTH,
   WEDGE_LOW_Y,
   WEDGE_SURFACE_LENGTH,
   degToRad,
@@ -31,19 +33,20 @@ function smoothstep(t: number) {
 }
 
 /**
- * Shared 8° / 32° rays (whole loop). Heights defined at short-screen depth:
- * 8° → 6 ft AGL, 32° → 50 ft AGL. Side truncates at 50 ft; after settle,
- * rays extend outward and azimuth widens — elevations stay locked.
+ * Elevation ray from contact through (refDepth, yAtRef).
+ * 8° uses opening far as ref so the open-angle ray already sits at short-screen
+ * top height (6 ft at 50 ft) — no late vertical adjustment before transition.
  */
 function sampleLaunch(
-  yAtFar: number,
+  yAtRef: number,
+  refDepth: number,
   azDeg: number,
   horizDist: number,
 ) {
   const az = degToRad(azDeg);
   const y =
     CONTACT.y +
-    (yAtFar - CONTACT.y) * (horizDist / Math.max(WEDGE_FAIR_DEPTH, 1e-3));
+    (yAtRef - CONTACT.y) * (horizDist / Math.max(refDepth, 1e-3));
   return new THREE.Vector3(Math.cos(az) * horizDist, y, Math.sin(az) * horizDist);
 }
 
@@ -216,11 +219,13 @@ export default function SuccessWindow({
   const morphKey = `m${Math.round(t * 24)}-${fair ? "f" : "i"}`;
 
   const sampleLow: SampleFn = useMemo(
-    () => (az, d) => sampleLaunch(WEDGE_LOW_Y, az, d),
+    () => (az, d) =>
+      sampleLaunch(WEDGE_LOW_Y, WEDGE_LOW_REF_DEPTH, az, d),
     [],
   );
   const sampleHigh: SampleFn = useMemo(
-    () => (az, d) => sampleLaunch(WEDGE_HIGH_Y, az, d),
+    () => (az, d) =>
+      sampleLaunch(WEDGE_HIGH_Y, WEDGE_HIGH_REF_DEPTH, az, d),
     [],
   );
 
