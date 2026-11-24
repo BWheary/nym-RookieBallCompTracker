@@ -15,7 +15,6 @@ import {
   WEDGE_HIGH_Y,
   WEDGE_LOW_REF_DEPTH,
   WEDGE_LOW_Y,
-  WEDGE_SURFACE_LENGTH,
   degToRad,
 } from "./constants";
 
@@ -34,8 +33,8 @@ function smoothstep(t: number) {
 
 /**
  * Elevation ray from contact through (refDepth, yAtRef).
- * 8° uses opening far as ref so the open-angle ray already sits at short-screen
- * top height (6 ft at 50 ft) — no late vertical adjustment before transition.
+ * 8° is locked through the short-screen tops for the whole loop — Side,
+ * Transition, and Expansion share one elevation (no late lift / retilt).
  */
 function sampleLaunch(
   yAtRef: number,
@@ -211,10 +210,10 @@ export default function SuccessWindow({
     ? WEDGE_AZ1 + (WEDGE_AZ1_FAIR - WEDGE_AZ1) * t
     : WEDGE_AZ1;
   /**
-   * Side (expandT=0): truncate at 50 ft so trajectories read clearly.
-   * After settle: jump to short-screen depth; only azimuth widens — rays locked.
+   * Always short-screen depth so the 8° edge sits on the bottom-screen tops
+   * in Side, Transition, and Expansion — only azimuth widens after settle.
    */
-  const far = fair ? WEDGE_FAIR_DEPTH : WEDGE_SURFACE_LENGTH;
+  const far = WEDGE_FAIR_DEPTH;
   const near = far * 0.08;
   const morphKey = `m${Math.round(t * 24)}-${fair ? "f" : "i"}`;
 

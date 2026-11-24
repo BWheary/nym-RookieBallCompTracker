@@ -34,9 +34,9 @@ export const LAUNCH = {
 } as const;
 
 /**
- * Opening side view: show 8°/32° trajectories out to mound base (~50 ft).
- * After catcher settle: same rays out to short-screen depth; azimuth widens only.
- * Elevations locked at fair depth (never retilted during expand).
+ * Window depth = short-screen depth for every phase (Side / Transition / Expand).
+ * Elevations stay locked — only azimuth widens after catcher settle.
+ * (WEDGE_SURFACE_LENGTH kept for any legacy callers; window no longer truncates.)
  */
 export const WEDGE_SURFACE_LENGTH = 50;
 export const WEDGE_FAIR_DEPTH = 126;
@@ -44,15 +44,13 @@ export const WEDGE_LENGTH = WEDGE_FAIR_DEPTH;
 
 /**
  * Border heights (AGL), locked for the whole loop.
- * 8° reaches short-screen top height (6 ft) at the OPENING far (50 ft) so the
- * open-angle view already matches the nets — no late lift before transition.
- * 32° stays ~50 ft AGL at short-screen depth.
+ * 8° = top of the short (“bottom”) screens (6 ft at 126 ft) in every phase.
+ * 32° ≈ 50 ft AGL at the same depth.
  */
 export const WEDGE_LOW_Y = 6;
 export const WEDGE_HIGH_Y = 50;
-/** Reference depth for the 8° ray (opening far). */
-export const WEDGE_LOW_REF_DEPTH = WEDGE_SURFACE_LENGTH;
-/** Reference depth for the 32° ray (fair / screen depth). */
+/** Reference depth for both elevation rays = short-screen depth. */
+export const WEDGE_LOW_REF_DEPTH = WEDGE_FAIR_DEPTH;
 export const WEDGE_HIGH_REF_DEPTH = WEDGE_FAIR_DEPTH;
 
 /**
