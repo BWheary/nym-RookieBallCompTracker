@@ -31,9 +31,9 @@ function smoothstep(t: number) {
 }
 
 /**
- * Shared 8° / 32° rays (whole loop). Heights defined at short-screen depth:
- * 8° → 6 ft AGL, 32° → 50 ft AGL. Side truncates at 50 ft; after settle,
- * rays extend outward and azimuth widens — elevations stay locked.
+ * Shared elevation rays (whole loop). At short-screen depth: 8° → 6 ft
+ * (lower-screen tops), 32° → 50 ft. Opening draws these to 50 ft and never
+ * moves them; expand only widens fair azimuth on the same elevations.
  */
 function sampleLaunch(
   yAtFar: number,
@@ -201,18 +201,15 @@ export default function SuccessWindow({
 }: Props) {
   const t = smoothstep(expandT);
   const fair = expandT > 0.001;
-  const az0 = fair
+  /** Expanding volume az only — never touches opening trajectory az/length. */
+  const volAz0 = fair
     ? WEDGE_AZ0 + (WEDGE_AZ0_FAIR - WEDGE_AZ0) * t
     : WEDGE_AZ0;
-  const az1 = fair
+  const volAz1 = fair
     ? WEDGE_AZ1 + (WEDGE_AZ1_FAIR - WEDGE_AZ1) * t
     : WEDGE_AZ1;
-  /**
-   * Side (expandT=0): truncate at 50 ft so trajectories read clearly.
-   * After settle: jump to short-screen depth; only azimuth widens — rays locked.
-   */
-  const far = fair ? WEDGE_FAIR_DEPTH : WEDGE_SURFACE_LENGTH;
-  const near = far * 0.08;
+  const volFar = fair ? WEDGE_FAIR_DEPTH : WEDGE_SURFACE_LENGTH;
+  const volNear = volFar * 0.08;
   const morphKey = `m${Math.round(t * 24)}-${fair ? "f" : "i"}`;
 
   const sampleLow: SampleFn = useMemo(
@@ -224,103 +221,177 @@ export default function SuccessWindow({
     [],
   );
 
-  const bottomGeo = useMemo(
-    () => buildElevSurface(sampleLow, az0, az1, near, far),
-    [sampleLow, az0, az1, near, far],
-  );
-  const topGeo = useMemo(
-    () => buildElevSurface(sampleHigh, az0, az1, near, far),
-    [sampleHigh, az0, az1, near, far],
-  );
-  const farGeo = useMemo(
-    () => buildFarAperture(sampleLow, sampleHigh, az0, az1, far),
-    [sampleLow, sampleHigh, az0, az1, far],
-  );
-
-  useEffect(() => {
-    return () => {
-      bottomGeo.dispose();
-      topGeo.dispose();
-      farGeo.dispose();
-    };
-  }, [bottomGeo, topGeo, farGeo]);
-
-  const perimeter = useMemo(() => {
-    const topFar = arcPoints(sampleHigh, az0, az1, far);
-    const botFar = arcPoints(sampleLow, az0, az1, far);
-    const topNear = arcPoints(sampleHigh, az0, az1, near);
-    const botNear = arcPoints(sampleLow, az0, az1, near);
-
+  /**
+   * Opening trajectories — fixed for the whole loop (50 ft, instructional az).
+   * 8° aims at short-screen tops (y=6 at fair depth); never moves during expand.
+   */
+  const opening = useMemo(() => {
+    const far = WEDGE_SURFACE_LENGTH;
+    const near = far * 0.08;
+    const az0 = WEDGE_AZ0;
+    const az1 = WEDGE_AZ1;
+    const midAz = (az0 + az1) / 2;
     const ray = (sample: SampleFn, az: number) => [
       sample(az, near),
       sample(az, far),
     ];
-
-    const midAz = (az0 + az1) / 2;
-    const labelDist = far * 0.82;
-
     return {
-      topFar,
-      botFar,
-      topNear,
-      botNear,
+      far,
+      near,
+      az0,
+      az1,
       topLeft: ray(sampleHigh, az0),
       topRight: ray(sampleHigh, az1),
       botLeft: ray(sampleLow, az0),
       botRight: ray(sampleLow, az1),
+      topFar: arcPoints(sampleHigh, az0, az1, far),
+      botFar: arcPoints(sampleLow, az0, az1, far),
+      midBot: sampleLow(midAz, far * 0.82),
+      midTop: sampleHigh(midAz, far * 0.82),
+    };
+  }, [sampleLow, sampleHigh]);
+
+  const openingBottomGeo = useMemo(
+    () =>
+      buildElevSurface(
+        sampleLow,
+        opening.az0,
+        opening.az1,
+        opening.near,
+        opening.far,
+      ),
+    [sampleLow, opening],
+  );
+  const openingTopGeo = useMemo(
+    () =>
+      buildElevSurface(
+        sampleHigh,
+        opening.az0,
+        opening.az1,
+        opening.near,
+        opening.far,
+      ),
+    [sampleHigh, opening],
+  );
+
+  /** Fair volume — same elevation rays; only azimuth widens after settle. */
+  const volBottomGeo = useMemo(
+    () => buildElevSurface(sampleLow, volAz0, volAz1, volNear, volFar),
+    [sampleLow, volAz0, volAz1, volNear, volFar],
+  );
+  const volTopGeo = useMemo(
+    () => buildElevSurface(sampleHigh, volAz0, volAz1, volNear, volFar),
+    [sampleHigh, volAz0, volAz1, volNear, volFar],
+  );
+  const volFarGeo = useMemo(
+    () => buildFarAperture(sampleLow, sampleHigh, volAz0, volAz1, volFar),
+    [sampleLow, sampleHigh, volAz0, volAz1, volFar],
+  );
+
+  const fairPerimeter = useMemo(() => {
+    if (!fair) return null;
+    const topFar = arcPoints(sampleHigh, volAz0, volAz1, volFar);
+    const botFar = arcPoints(sampleLow, volAz0, volAz1, volFar);
+    const topNear = arcPoints(sampleHigh, volAz0, volAz1, volNear);
+    const botNear = arcPoints(sampleLow, volAz0, volAz1, volNear);
+    const ray = (sample: SampleFn, az: number) => [
+      sample(az, volNear),
+      sample(az, volFar),
+    ];
+    return {
       topLoop: [
         ...topNear,
-        ...ray(sampleHigh, az1).slice(1),
+        ...ray(sampleHigh, volAz1).slice(1),
         ...[...topFar].reverse(),
-        ...ray(sampleHigh, az0).slice(1).reverse(),
+        ...ray(sampleHigh, volAz0).slice(1).reverse(),
       ],
       botLoop: [
         ...botNear,
-        ...ray(sampleLow, az1).slice(1),
+        ...ray(sampleLow, volAz1).slice(1),
         ...[...botFar].reverse(),
-        ...ray(sampleLow, az0).slice(1).reverse(),
+        ...ray(sampleLow, volAz0).slice(1).reverse(),
       ],
-      leftFar: [sampleLow(az0, far), sampleHigh(az0, far)],
-      rightFar: [sampleLow(az1, far), sampleHigh(az1, far)],
-      midBot: sampleLow(midAz, labelDist),
-      midTop: sampleHigh(midAz, labelDist),
+      leftFar: [sampleLow(volAz0, volFar), sampleHigh(volAz0, volFar)],
+      rightFar: [sampleLow(volAz1, volFar), sampleHigh(volAz1, volFar)],
     };
-  }, [sampleLow, sampleHigh, az0, az1, near, far]);
+  }, [fair, sampleLow, sampleHigh, volAz0, volAz1, volNear, volFar]);
+
+  useEffect(() => {
+    return () => {
+      openingBottomGeo.dispose();
+      openingTopGeo.dispose();
+      volBottomGeo.dispose();
+      volTopGeo.dispose();
+      volFarGeo.dispose();
+    };
+  }, [openingBottomGeo, openingTopGeo, volBottomGeo, volTopGeo, volFarGeo]);
 
   if (opacity < 0.02) return null;
 
-  const fillBase = (FILL_WEDGE + (FILL_FAIR - FILL_WEDGE) * t) * opacity;
-  const farFill = FILL_FAR * opacity * (fair ? 0.35 + 0.65 * t : 0.25);
-  const instrLine = fair ? Math.max(0, 1 - t) : 1;
   const fairLine = fair ? t : 0;
+  const openingFill = FILL_WEDGE * opacity * (fair ? Math.max(0, 1 - t) : 1);
+  const volFill = fair
+    ? (FILL_WEDGE + (FILL_FAIR - FILL_WEDGE) * t) * opacity * fairLine
+    : 0;
+  const farFill = fair ? FILL_FAR * opacity * fairLine : 0;
   const labelPx = presentation ? 28 : 18;
 
   return (
     <group>
-      {/* 8° / 32° canopy — always visible so opening shows real trajectories */}
-      <mesh geometry={bottomGeo}>
-        <meshBasicMaterial
-          color={COLORS.mint}
-          transparent
-          opacity={fillBase}
-          side={THREE.DoubleSide}
-          depthWrite={false}
-          toneMapped={false}
-        />
-      </mesh>
-      <mesh geometry={topGeo}>
-        <meshBasicMaterial
-          color={COLORS.mint}
-          transparent
-          opacity={fillBase}
-          side={THREE.DoubleSide}
-          depthWrite={false}
-          toneMapped={false}
-        />
-      </mesh>
+      {/* Opening canopy — fixed 50 ft / instructional az; fades as fair volume takes over */}
+      {openingFill > 0.002 && (
+        <>
+          <mesh geometry={openingBottomGeo}>
+            <meshBasicMaterial
+              color={COLORS.mint}
+              transparent
+              opacity={openingFill}
+              side={THREE.DoubleSide}
+              depthWrite={false}
+              toneMapped={false}
+            />
+          </mesh>
+          <mesh geometry={openingTopGeo}>
+            <meshBasicMaterial
+              color={COLORS.mint}
+              transparent
+              opacity={openingFill}
+              side={THREE.DoubleSide}
+              depthWrite={false}
+              toneMapped={false}
+            />
+          </mesh>
+        </>
+      )}
+
+      {/* Fair volume — same 8°/32° elevations; az only */}
+      {volFill > 0.002 && (
+        <>
+          <mesh geometry={volBottomGeo}>
+            <meshBasicMaterial
+              color={COLORS.mint}
+              transparent
+              opacity={volFill}
+              side={THREE.DoubleSide}
+              depthWrite={false}
+              toneMapped={false}
+            />
+          </mesh>
+          <mesh geometry={volTopGeo}>
+            <meshBasicMaterial
+              color={COLORS.mint}
+              transparent
+              opacity={volFill}
+              side={THREE.DoubleSide}
+              depthWrite={false}
+              toneMapped={false}
+            />
+          </mesh>
+        </>
+      )}
 
       {farFill > 0.002 && (
-        <mesh geometry={farGeo}>
+        <mesh geometry={volFarGeo}>
           <meshBasicMaterial
             color={COLORS.mint}
             transparent
@@ -332,66 +403,55 @@ export default function SuccessWindow({
         </mesh>
       )}
 
-      {/* Opening: slanted 8° / 32° trajectory rays + far arcs (not vertical poles) */}
-      {instrLine > 0.02 && (
-        <>
-          <Line
-            key={`${morphKey}-itl`}
-            points={perimeter.topLeft}
-            color={PERIM_TOP}
-            lineWidth={2.2}
-            transparent
-            opacity={0.95 * opacity * instrLine}
-          />
-          <Line
-            key={`${morphKey}-itr`}
-            points={perimeter.topRight}
-            color={PERIM_TOP}
-            lineWidth={2.2}
-            transparent
-            opacity={0.95 * opacity * instrLine}
-          />
-          <Line
-            key={`${morphKey}-ibl`}
-            points={perimeter.botLeft}
-            color={PERIM_BOT}
-            lineWidth={2.0}
-            transparent
-            opacity={0.92 * opacity * instrLine}
-          />
-          <Line
-            key={`${morphKey}-ibr`}
-            points={perimeter.botRight}
-            color={PERIM_BOT}
-            lineWidth={2.0}
-            transparent
-            opacity={0.92 * opacity * instrLine}
-          />
-          <Line
-            key={`${morphKey}-it`}
-            points={perimeter.topFar}
-            color={PERIM_TOP}
-            lineWidth={1.7}
-            transparent
-            opacity={0.8 * opacity * instrLine}
-          />
-          <Line
-            key={`${morphKey}-ib`}
-            points={perimeter.botFar}
-            color={PERIM_BOT}
-            lineWidth={1.55}
-            transparent
-            opacity={0.78 * opacity * instrLine}
-          />
-        </>
-      )}
+      {/* Persistent opening 8° / 32° trajectories — never move during expand */}
+      <Line
+        points={opening.topLeft}
+        color={PERIM_TOP}
+        lineWidth={2.2}
+        transparent
+        opacity={0.95 * opacity}
+      />
+      <Line
+        points={opening.topRight}
+        color={PERIM_TOP}
+        lineWidth={2.2}
+        transparent
+        opacity={0.95 * opacity}
+      />
+      <Line
+        points={opening.botLeft}
+        color={PERIM_BOT}
+        lineWidth={2.0}
+        transparent
+        opacity={0.92 * opacity}
+      />
+      <Line
+        points={opening.botRight}
+        color={PERIM_BOT}
+        lineWidth={2.0}
+        transparent
+        opacity={0.92 * opacity}
+      />
+      <Line
+        points={opening.topFar}
+        color={PERIM_TOP}
+        lineWidth={1.7}
+        transparent
+        opacity={0.8 * opacity}
+      />
+      <Line
+        points={opening.botFar}
+        color={PERIM_BOT}
+        lineWidth={1.55}
+        transparent
+        opacity={0.78 * opacity}
+      />
 
-      {/* Catcher expand: closed fair perimeter (azimuth only; rays unchanged) */}
-      {fairLine > 0.02 && (
+      {fairLine > 0.02 && fairPerimeter && (
         <>
           <Line
             key={`${morphKey}-ft`}
-            points={perimeter.topLoop}
+            points={fairPerimeter.topLoop}
             color={PERIM_TOP}
             lineWidth={2.0}
             transparent
@@ -399,7 +459,7 @@ export default function SuccessWindow({
           />
           <Line
             key={`${morphKey}-fb`}
-            points={perimeter.botLoop}
+            points={fairPerimeter.botLoop}
             color={PERIM_BOT}
             lineWidth={1.7}
             transparent
@@ -407,7 +467,7 @@ export default function SuccessWindow({
           />
           <Line
             key={`${morphKey}-fl`}
-            points={perimeter.leftFar}
+            points={fairPerimeter.leftFar}
             color={PERIM_SIDE}
             lineWidth={1.4}
             transparent
@@ -415,7 +475,7 @@ export default function SuccessWindow({
           />
           <Line
             key={`${morphKey}-fr`}
-            points={perimeter.rightFar}
+            points={fairPerimeter.rightFar}
             color={PERIM_SIDE}
             lineWidth={1.4}
             transparent
@@ -426,9 +486,9 @@ export default function SuccessWindow({
 
       <AngleLabel
         position={[
-          perimeter.midBot.x,
-          perimeter.midBot.y + 1.4,
-          perimeter.midBot.z,
+          opening.midBot.x,
+          opening.midBot.y + 1.4,
+          opening.midBot.z,
         ]}
         color={PERIM_BOT}
         opacity={opacity * 0.95}
@@ -438,9 +498,9 @@ export default function SuccessWindow({
       </AngleLabel>
       <AngleLabel
         position={[
-          perimeter.midTop.x,
-          perimeter.midTop.y + 1.4,
-          perimeter.midTop.z,
+          opening.midTop.x,
+          opening.midTop.y + 1.4,
+          opening.midTop.z,
         ]}
         color={PERIM_TOP}
         opacity={opacity * 0.95}
