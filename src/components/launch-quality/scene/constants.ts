@@ -34,9 +34,8 @@ export const LAUNCH = {
 } as const;
 
 /**
- * Window depth = short-screen depth for every phase (Side / Transition / Expand).
- * Elevations stay locked — only azimuth widens after catcher settle.
- * (WEDGE_SURFACE_LENGTH kept for any legacy callers; window no longer truncates.)
+ * Side/Open: truncate window at 50 ft. After settle: extend to short-screen depth.
+ * Elevations stay locked to screen-top geometry — only azimuth widens.
  */
 export const WEDGE_SURFACE_LENGTH = 50;
 export const WEDGE_FAIR_DEPTH = 126;
@@ -44,7 +43,8 @@ export const WEDGE_LENGTH = WEDGE_FAIR_DEPTH;
 
 /**
  * Border heights (AGL), locked for the whole loop.
- * 8° = top of the short (“bottom”) screens (6 ft at 126 ft) in every phase.
+ * 8° aims through short-screen tops (6 ft at 126 ft) in every phase —
+ * Side is a shorter segment of that same ray.
  * 32° ≈ 50 ft AGL at the same depth.
  */
 export const WEDGE_LOW_Y = 6;
