@@ -211,11 +211,14 @@ export default function SuccessWindow({
     ? WEDGE_AZ1 + (WEDGE_AZ1_FAIR - WEDGE_AZ1) * t
     : WEDGE_AZ1;
   /**
-   * Side/Open: truncate at 50 ft. After settle: extend along the same locked
-   * rays to short-screen depth — only azimuth widens.
+   * Elevation rays stay locked for the whole loop.
+   * Expand only grows length (50 → screen depth) and width (az) together —
+   * never a depth snap that reads as a height / trajectory retilt.
    */
-  const far = fair ? WEDGE_FAIR_DEPTH : WEDGE_SURFACE_LENGTH;
-  const near = far * 0.08;
+  const far =
+    WEDGE_SURFACE_LENGTH +
+    (WEDGE_FAIR_DEPTH - WEDGE_SURFACE_LENGTH) * t;
+  const near = WEDGE_SURFACE_LENGTH * 0.08;
   const morphKey = `m${Math.round(t * 24)}-${fair ? "f" : "i"}`;
 
   const sampleLow: SampleFn = useMemo(

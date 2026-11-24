@@ -34,8 +34,8 @@ export const LAUNCH = {
 } as const;
 
 /**
- * Side/Open: truncate window at 50 ft. After settle: extend to short-screen depth.
- * Elevations stay locked to screen-top geometry — only azimuth widens.
+ * Side/Open: length 50 ft. Expand grows length → short-screen depth and width;
+ * elevations stay locked (same rays the whole loop — no height retilt).
  */
 export const WEDGE_SURFACE_LENGTH = 50;
 export const WEDGE_FAIR_DEPTH = 126;
