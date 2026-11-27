@@ -157,7 +157,7 @@ export default function CompetitionBoard({ mode }: { mode: Pillar }) {
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-transparent text-mets-navy">
-      <main className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
+      <main className="relative z-10 mx-auto w-full max-w-[1600px] px-4 pb-16 pt-8 sm:px-6 lg:px-8 sm:pt-10">
         <div className="animate-fade-in mb-8">
           <Link
             href="/"

@@ -94,7 +94,7 @@ export default function LaunchQualityBoard() {
 
   return (
     <div className="min-h-screen bg-transparent text-mets-navy">
-      <main className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
+      <main className="relative z-10 mx-auto w-full max-w-[1600px] px-4 pb-16 pt-8 sm:px-6 lg:px-8 sm:pt-10">
         <Link
           href="/"
           className="text-sm font-medium text-mets-navy/55 transition-colors hover:text-mets-navy"
