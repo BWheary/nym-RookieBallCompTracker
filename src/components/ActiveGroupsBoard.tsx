@@ -152,16 +152,16 @@ function PodiumPlace({
       : place === 2
         ? "Second Place"
         : "Third Place";
-  const portrait = place === 1 ? 88 : 68;
-  const platformH = place === 1 ? 56 : place === 2 ? 40 : 32;
+  const portrait = place === 1 ? 104 : 80;
+  const platformH = place === 1 ? 64 : place === 2 ? 48 : 40;
   const name = row ? displayName(row.playerId) : "—";
 
   return (
     <div
       className={`flex flex-col items-center ${
-        place === 1 ? "z-[1] -mt-3" : "mt-4"
+        place === 1 ? "z-[1] -mt-4" : "mt-6"
       }`}
-      style={{ width: place === 1 ? "38%" : "31%" }}
+      style={{ width: place === 1 ? "36%" : "30%" }}
     >
       <div className="relative mb-2">
         <Portrait name={name} size={portrait} ring={metal} />
@@ -199,15 +199,17 @@ function TopPerformers({ top }: { top: GroupRow[] }) {
   const third = top[2];
 
   return (
-    <section className="rounded-2xl border border-[#002d72]/10 bg-white/90 p-5 shadow-sm backdrop-blur-sm sm:p-6">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6a7383]">
-        Top Performers
-      </p>
-      <p className="mt-1 text-sm text-[#5b6575]">
-        Highest-ranked players in Group One this week
-      </p>
+    <section className="mx-auto w-full max-w-xl rounded-2xl border border-[#002d72]/10 bg-white/95 px-6 py-8 shadow-sm backdrop-blur-sm sm:px-10 sm:py-10">
+      <div className="text-center">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6a7383]">
+          Top Performers
+        </p>
+        <p className="mt-1 text-sm text-[#5b6575]">
+          Highest-ranked players in Group One this week
+        </p>
+      </div>
 
-      <div className="mt-8 flex items-end justify-center gap-2 sm:gap-3">
+      <div className="mt-10 flex items-end justify-center gap-3 sm:gap-5">
         <PodiumPlace place={2} row={second} />
         <PodiumPlace place={1} row={first} />
         <PodiumPlace place={3} row={third} />
@@ -284,7 +286,7 @@ function Leaderboard({
         </p>
       ) : (
         <>
-          <div className="mt-4 grid grid-cols-[1.75rem_1.5rem_1rem_1fr_2.5rem] items-center gap-x-1.5 px-1 pl-6 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8a93a3]">
+          <div className="mt-4 grid grid-cols-[2rem_1.75rem_1.25rem_minmax(0,1fr)_3rem] items-center gap-x-2 px-1 pl-6 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8a93a3]">
             <span />
             <span>#</span>
             <span />
@@ -315,7 +317,7 @@ function Leaderboard({
                       return (
                         <li key={row.playerId}>
                           <div
-                            className="grid grid-cols-[1.75rem_1.5rem_1rem_1fr_2.5rem] items-center gap-x-1.5 px-2 py-2.5"
+                            className="grid grid-cols-[2rem_1.75rem_1.25rem_minmax(0,1fr)_3rem] items-center gap-x-2 px-3 py-2.5"
                             style={{
                               backgroundColor: zebra
                                 ? `${tint}1A`
@@ -392,7 +394,7 @@ export default function ActiveGroupsBoard() {
 
   return (
     <div className="min-h-screen bg-transparent text-mets-navy">
-      <main className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
+      <main className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8 sm:pt-10">
         <Link
           href="/"
           className="text-sm font-medium text-mets-navy/55 transition-colors hover:text-mets-navy"
@@ -400,29 +402,29 @@ export default function ActiveGroupsBoard() {
           ← Rookie Ball Competition Tracker
         </Link>
 
-        <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1.85fr)_minmax(280px,1fr)] lg:items-start lg:gap-6">
-          <section>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#2f6bff]">
-              Active Groups · {COMPLEX_LABELS[complex]}
-            </p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#142033] sm:text-4xl">
-              Standings & Recognition
-            </h1>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#5b6575]">
-              See where you rank within your group, how overall practice
-              performance stacks up, and who sits in the promotion and
-              relegation bands.
-            </p>
+        <div className="mt-5">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#2f6bff]">
+            Active Groups · {COMPLEX_LABELS[complex]}
+          </p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#142033] sm:text-4xl">
+            Standings & Recognition
+          </h1>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#5b6575]">
+            See where you rank within your group, how overall practice
+            performance stacks up, and who sits in the promotion and
+            relegation bands.
+          </p>
+        </div>
 
-            <div className="mt-6">
-              {standings.length === 0 ? (
-                <p className="rounded-2xl border border-[#002d72]/10 bg-white/80 px-5 py-10 text-sm text-[#5b6575]">
-                  No competition results for this week yet.
-                </p>
-              ) : (
-                <TopPerformers top={byGroup[1].slice(0, 3)} />
-              )}
-            </div>
+        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-center lg:gap-10 xl:gap-12">
+          <section className="flex justify-center lg:justify-center">
+            {standings.length === 0 ? (
+              <p className="w-full rounded-2xl border border-[#002d72]/10 bg-white/80 px-5 py-10 text-center text-sm text-[#5b6575]">
+                No competition results for this week yet.
+              </p>
+            ) : (
+              <TopPerformers top={byGroup[1].slice(0, 3)} />
+            )}
           </section>
 
           <Leaderboard
