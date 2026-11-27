@@ -33,11 +33,23 @@ export function listWeekEnds(
   return [...set].sort();
 }
 
+/**
+ * Split overall weekly rank into three scheduled groups.
+ * For a 35-player mock this yields 12 / 12 / 11. Sizes scale with roster.
+ */
+export function groupBucketSizes(rosterSize: number): [number, number, number] {
+  if (rosterSize <= 0) return [0, 0, 0];
+  const g1 = Math.ceil(rosterSize / 3);
+  const g2 = Math.ceil((rosterSize - g1) / 2);
+  const g3 = rosterSize - g1 - g2;
+  return [g1, g2, g3];
+}
+
 export function assignGroups(rank: number, rosterSize: number): GroupId {
   if (rosterSize <= 0) return 3;
-  const third = Math.ceil(rosterSize / 3);
-  if (rank <= third) return 1;
-  if (rank <= third * 2) return 2;
+  const [g1, g2] = groupBucketSizes(rosterSize);
+  if (rank <= g1) return 1;
+  if (rank <= g1 + g2) return 2;
   return 3;
 }
 

@@ -6,8 +6,9 @@ import type {
   Pillar,
 } from "./types";
 
+/** Mock rosters: 35 per complex → Active Groups splits 12 / 12 / 11. */
 export const players: Player[] = [
-  // Dominican Academy (~25 so soccer board has room for promo / mid / releg)
+  // Dominican Academy
   { id: "da01", name: "Mercado, J.", number: 2, complex: "dominican" },
   { id: "da02", name: "Reyes, E.", number: 7, complex: "dominican" },
   { id: "da03", name: "Batista, L.", number: 11, complex: "dominican" },
@@ -33,6 +34,16 @@ export const players: Player[] = [
   { id: "da23", name: "Medina, C.", number: 65, complex: "dominican" },
   { id: "da24", name: "Alvarez, F.", number: 67, complex: "dominican" },
   { id: "da25", name: "Ruiz, S.", number: 69, complex: "dominican" },
+  { id: "da26", name: "Castillo, A.", number: 71, complex: "dominican" },
+  { id: "da27", name: "Dominguez, B.", number: 73, complex: "dominican" },
+  { id: "da28", name: "Espinal, D.", number: 75, complex: "dominican" },
+  { id: "da29", name: "Figueroa, E.", number: 77, complex: "dominican" },
+  { id: "da30", name: "Guzman, G.", number: 79, complex: "dominican" },
+  { id: "da31", name: "Herrera, J.", number: 81, complex: "dominican" },
+  { id: "da32", name: "Jimenez, K.", number: 83, complex: "dominican" },
+  { id: "da33", name: "Cruz, M.", number: 85, complex: "dominican" },
+  { id: "da34", name: "Bautista, N.", number: 87, complex: "dominican" },
+  { id: "da35", name: "Acosta, P.", number: 89, complex: "dominican" },
   // Saint Lucie Complex
   { id: "sl01", name: "Morales, E.", number: 4, complex: "stLucie" },
   { id: "sl02", name: "Nguyen, V.", number: 8, complex: "stLucie" },
@@ -59,6 +70,16 @@ export const players: Player[] = [
   { id: "sl23", name: "Keller, A.", number: 70, complex: "stLucie" },
   { id: "sl24", name: "Lawson, D.", number: 72, complex: "stLucie" },
   { id: "sl25", name: "Mills, E.", number: 74, complex: "stLucie" },
+  { id: "sl26", name: "Nolan, F.", number: 76, complex: "stLucie" },
+  { id: "sl27", name: "Owens, G.", number: 78, complex: "stLucie" },
+  { id: "sl28", name: "Parker, H.", number: 80, complex: "stLucie" },
+  { id: "sl29", name: "Reed, I.", number: 82, complex: "stLucie" },
+  { id: "sl30", name: "Stone, J.", number: 84, complex: "stLucie" },
+  { id: "sl31", name: "Turner, K.", number: 86, complex: "stLucie" },
+  { id: "sl32", name: "Underwood, L.", number: 88, complex: "stLucie" },
+  { id: "sl33", name: "Vaughn, M.", number: 90, complex: "stLucie" },
+  { id: "sl34", name: "West, N.", number: 92, complex: "stLucie" },
+  { id: "sl35", name: "Yates, O.", number: 94, complex: "stLucie" },
 ];
 
 export function playersForComplex(complex: ComplexId): Player[] {
@@ -122,9 +143,10 @@ function pointsFor(
   complexOffset: number,
 ): number {
   const ladder = [
-    9, 9, 8, 8, 7, 7, 7, 6, 6, 6, 5, 5, 5, 4, 4, 4, 3, 3, 3, 2, 2, 2, 1, 1, 1,
+    9, 9, 8, 8, 7, 7, 7, 6, 6, 6, 5, 5, 5, 4, 4, 4, 3, 3, 3, 2, 2, 2, 2, 1, 1,
+    1, 1, 1, 1, 1, 0, 0, 0, 0, 0,
   ];
-  const base = ladder[playerIndex] ?? 1;
+  const base = ladder[playerIndex] ?? 0;
   const wave =
     ((playerIndex * 3 + weekIndex * 5 + pillarIndex * 2 + complexOffset) % 7) -
     3;
