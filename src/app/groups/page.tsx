@@ -1,5 +1,5 @@
-import CompetitionBoard from "@/components/CompetitionBoard";
+import ActiveGroupsBoard from "@/components/ActiveGroupsBoard";
 
 export default function GroupsPage() {
-  return <CompetitionBoard mode="groups" />;
+  return <ActiveGroupsBoard />;
 }

@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
-import ActiveGroupsBoard from "@/components/ActiveGroupsBoard";
+import { useMemo, useState } from "react";
 import { useComplex } from "@/lib/complex";
 import {
   formatWeekLabel,
@@ -70,30 +69,20 @@ function MovementGlyph({ movement }: { movement: Movement }) {
 
 function PlayerRow({
   standing,
-  expanded,
-  onToggle,
   highlightPillar,
   scoreMode,
 }: {
   standing: StandingWithMovement;
-  expanded: boolean;
-  onToggle: () => void;
-  highlightPillar: Pillar | "all";
-  scoreMode: Pillar | "all";
+  highlightPillar: Pillar;
+  scoreMode: Pillar;
 }) {
   const move = movementLabel(standing.movement);
   const num = playerNumber(standing.playerId);
-  const displayScore =
-    scoreMode === "all" ? standing.total : standing.pillars[scoreMode];
+  const displayScore = standing.pillars[scoreMode];
 
   return (
     <li className="border-b border-mets-navy/8 last:border-b-0">
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={expanded}
-        className="flex w-full items-start gap-3 px-1 py-3 text-left transition-colors hover:bg-mets-navy/[0.03] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-mets-navy"
-      >
+      <div className="flex w-full items-start gap-3 px-1 py-3 text-left">
         <span className="flex w-8 shrink-0 flex-col items-center gap-1 pt-0.5">
           <span className="font-display text-lg leading-none text-mets-navy">
             {standing.rank}
@@ -114,8 +103,7 @@ function PlayerRow({
           </span>
           <span className="mt-1.5 flex flex-wrap gap-1.5">
             {PILLAR_ORDER.map((pillar) => {
-              const active =
-                highlightPillar === "all" || highlightPillar === pillar;
+              const active = highlightPillar === pillar;
               return (
                 <span
                   key={pillar}
@@ -136,29 +124,18 @@ function PlayerRow({
             {move.text}
           </span>
         </span>
-      </button>
+      </div>
     </li>
   );
 }
 
-type BoardMode = "groups" | Pillar;
-
-export default function CompetitionBoard({ mode }: { mode: BoardMode }) {
+export default function CompetitionBoard({ mode }: { mode: Pillar }) {
   const { complex } = useComplex();
   const roster = useMemo(() => playersForComplex(complex), [complex]);
   const weekEnds = useMemo(() => listWeekEnds(competitionDays), []);
   const [weekEnd, setWeekEnd] = useState(
     () => weekEnds[weekEnds.length - 1] ?? "",
   );
-  const [expandedId, setExpandedId] = useState<string | null>(null);
-
-  useEffect(() => {
-    setExpandedId(null);
-  }, [complex]);
-
-  const highlightPillar: Pillar | "all" = mode === "groups" ? "all" : mode;
-  const title =
-    mode === "groups" ? "Active Groups" : PILLAR_LABELS[mode];
 
   const standings = useMemo(() => {
     if (!weekEnd) return [];
@@ -168,7 +145,6 @@ export default function CompetitionBoard({ mode }: { mode: BoardMode }) {
       playerDayPoints,
       weekEnd,
     );
-    if (mode === "groups") return base;
     return [...base]
       .sort((a, b) => {
         if (b.pillars[mode] !== a.pillars[mode]) {
@@ -178,9 +154,6 @@ export default function CompetitionBoard({ mode }: { mode: BoardMode }) {
       })
       .map((row, index) => ({ ...row, rank: index + 1 }));
   }, [weekEnd, mode, roster]);
-
-  const toggle = (id: string) =>
-    setExpandedId((prev) => (prev === id ? null : id));
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-transparent text-mets-navy">
@@ -196,75 +169,51 @@ export default function CompetitionBoard({ mode }: { mode: BoardMode }) {
             {COMPLEX_LABELS[complex]}
           </p>
           <h1 className="mt-1 font-display text-3xl tracking-wide text-mets-navy sm:text-4xl">
-            {title}
+            {PILLAR_LABELS[mode]}
           </h1>
         </div>
 
-        {mode === "groups" ? (
-          standings.length === 0 ? (
-            <p className="mt-16 text-center text-mets-navy/55">
-              No competition results for this week yet. Points land after each
-              competition day.
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-mets-navy/45">
+              Competition week
             </p>
-          ) : (
-            <ActiveGroupsBoard
-              standings={standings}
-              weekEnd={weekEnd}
-              weekEnds={weekEnds}
-              onWeekChange={setWeekEnd}
-              complexLabel={COMPLEX_LABELS[complex]}
-            />
-          )
+            <select
+              value={weekEnd}
+              onChange={(e) => setWeekEnd(e.target.value)}
+              className="mt-1 rounded-lg border border-mets-navy/20 bg-white/90 px-3 py-2 text-sm font-medium text-mets-navy focus:outline-none focus:ring-2 focus:ring-mets-navy/25"
+            >
+              {weekEnds.map((we) => (
+                <option key={we} value={we}>
+                  {formatWeekLabel(we)} (Sun {we})
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        {standings.length === 0 ? (
+          <p className="mt-16 text-center text-mets-navy/55">
+            No competition results for this week yet. Points land after each
+            competition day.
+          </p>
         ) : (
-          <>
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-mets-navy/45">
-                  Competition week
-                </p>
-                <select
-                  value={weekEnd}
-                  onChange={(e) => {
-                    setWeekEnd(e.target.value);
-                    setExpandedId(null);
-                  }}
-                  className="mt-1 rounded-lg border border-mets-navy/20 bg-white/90 px-3 py-2 text-sm font-medium text-mets-navy focus:outline-none focus:ring-2 focus:ring-mets-navy/25"
-                >
-                  {weekEnds.map((we) => (
-                    <option key={we} value={we}>
-                      {formatWeekLabel(we)} (Sun {we})
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {standings.length === 0 ? (
-              <p className="mt-16 text-center text-mets-navy/55">
-                No competition results for this week yet. Points land after each
-                competition day.
-              </p>
-            ) : (
-              <ul className="mt-10 max-w-xl border-t border-mets-navy/10">
-                {standings.map((s) => (
-                  <PlayerRow
-                    key={s.playerId}
-                    standing={s}
-                    expanded={expandedId === s.playerId}
-                    onToggle={() => toggle(s.playerId)}
-                    highlightPillar={highlightPillar}
-                    scoreMode={mode}
-                  />
-                ))}
-              </ul>
-            )}
-
-            <p className="mt-14 text-center text-xs text-mets-navy/40">
-              One successful rep = 1 point. Sunday regroups the roster into Group
-              One, Two, and Three from the week&apos;s total.
-            </p>
-          </>
+          <ul className="mt-10 max-w-xl border-t border-mets-navy/10">
+            {standings.map((s) => (
+              <PlayerRow
+                key={s.playerId}
+                standing={s}
+                highlightPillar={mode}
+                scoreMode={mode}
+              />
+            ))}
+          </ul>
         )}
+
+        <p className="mt-14 text-center text-xs text-mets-navy/40">
+          One successful rep = 1 point. Sunday regroups the roster into Group
+          One, Two, and Three from the week&apos;s total.
+        </p>
       </main>
     </div>
   );

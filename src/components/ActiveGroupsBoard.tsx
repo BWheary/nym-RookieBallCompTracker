@@ -1,300 +1,383 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { useComplex } from "@/lib/complex";
 import {
-  champion,
   formatWeekLabel,
-  PILLAR_ORDER,
+  listWeekEnds,
+  standingsWithMovement,
 } from "@/lib/scoring";
-import { players } from "@/lib/seed";
 import {
+  competitionDays,
+  playerDayPoints,
+  players,
+  playersForComplex,
+} from "@/lib/seed";
+import {
+  COMPLEX_LABELS,
   GROUP_LABELS,
-  PILLAR_SHORT,
   type GroupId,
-  type Movement,
   type StandingWithMovement,
 } from "@/lib/types";
 
 const BAND = 3;
 
-const GROUP_THEME: Record<
-  GroupId,
-  { wash: string; stripe: string; label: string; ink: string }
-> = {
-  1: {
-    wash: "bg-emerald-50/90",
-    stripe: "bg-emerald-100/70",
-    label: "text-emerald-900",
-    ink: "text-emerald-950",
-  },
-  2: {
-    wash: "bg-sky-50/90",
-    stripe: "bg-sky-100/70",
-    label: "text-sky-900",
-    ink: "text-sky-950",
-  },
-  3: {
-    wash: "bg-violet-50/90",
-    stripe: "bg-violet-100/70",
-    label: "text-violet-900",
-    ink: "text-violet-950",
-  },
+const GROUP_COLOR: Record<GroupId, string> = {
+  1: "#47966B",
+  2: "#639BCD",
+  3: "#9476BD",
 };
 
-function playerName(id: string) {
-  return players.find((p) => p.id === id)?.name ?? id;
-}
+const METAL = {
+  gold: "#B99A51",
+  silver: "#9DA9B8",
+  bronze: "#AC7C57",
+} as const;
 
-function playerNumber(id: string) {
-  return players.find((p) => p.id === id)?.number;
-}
-
-function movementLabel(m: Movement) {
-  switch (m) {
-    case "promoted":
-      return { text: "Promoted", cls: "text-emerald-800 bg-emerald-100/80" };
-    case "relegated":
-      return { text: "Relegated", cls: "text-orange-800 bg-orange-100/80" };
-    case "held":
-      return { text: "Held", cls: "text-mets-navy/55 bg-white/50" };
-    default:
-      return { text: "New", cls: "text-mets-navy/55 bg-white/50" };
-  }
-}
+const PROMO = "#42956A";
+const RELEG = "#C35D63";
 
 type GroupRow = StandingWithMovement & { groupRank: number };
 
-function bandKind(
+function displayName(id: string) {
+  const raw = players.find((p) => p.id === id)?.name ?? id;
+  const m = raw.match(/^([^,]+),\s*(.+)$/);
+  if (m) return `${m[2].trim()} ${m[1].trim()}`;
+  return raw;
+}
+
+function initials(name: string) {
+  const parts = name.replace(",", "").split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toUpperCase();
+  }
+  return name.slice(0, 2).toUpperCase();
+}
+
+/** Neutral circular portrait placeholder (no photo assets yet). */
+function Portrait({
+  name,
+  size,
+  ring,
+}: {
+  name: string;
+  size: number;
+  ring?: string;
+}) {
+  return (
+    <span
+      className="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#dfe6ef] text-[#314057]"
+      style={{
+        width: size,
+        height: size,
+        border: ring ? `2px solid ${ring}` : "1px solid rgba(0,45,114,0.08)",
+        fontSize: Math.max(10, Math.round(size * 0.32)),
+        fontWeight: 600,
+      }}
+      aria-hidden
+    >
+      {initials(name)}
+    </span>
+  );
+}
+
+function DirectionSlot({
+  kind,
+}: {
+  kind: "promo" | "releg" | null;
+}) {
+  return (
+    <span className="inline-flex w-4 shrink-0 items-center justify-center">
+      {kind === "promo" && (
+        <svg width="10" height="10" viewBox="0 0 10 10" aria-label="Promotion">
+          <path
+            d="M5 1.5 L8.5 6.5 H1.5 Z"
+            fill="none"
+            stroke={PROMO}
+            strokeWidth="1.25"
+            strokeLinejoin="round"
+          />
+        </svg>
+      )}
+      {kind === "releg" && (
+        <svg width="10" height="10" viewBox="0 0 10 10" aria-label="Relegation">
+          <path
+            d="M5 8.5 L8.5 3.5 H1.5 Z"
+            fill="none"
+            stroke={RELEG}
+            strokeWidth="1.25"
+            strokeLinejoin="round"
+          />
+        </svg>
+      )}
+    </span>
+  );
+}
+
+function projectedMove(
   group: GroupId,
   groupRank: number,
   groupSize: number,
 ): "promo" | "releg" | null {
-  if (group === 1 && groupRank > groupSize - BAND) return "releg";
-  if (group === 2 && groupRank <= BAND) return "promo";
-  if (group === 2 && groupRank > groupSize - BAND) return "releg";
-  if (group === 3 && groupRank <= BAND) return "promo";
+  if (groupRank <= BAND && (group === 2 || group === 3)) return "promo";
+  if (groupRank > groupSize - BAND && (group === 1 || group === 2)) {
+    return "releg";
+  }
   return null;
 }
 
-function BandShell({
-  kind,
-  children,
+/** Dotted threshold after this groupRank (between rank and rank+1). */
+function dottedAfterRank(group: GroupId, groupRank: number, groupSize: number) {
+  if (group === 1 && groupRank === groupSize - BAND) return true;
+  if (group === 2 && (groupRank === BAND || groupRank === groupSize - BAND)) {
+    return true;
+  }
+  if (group === 3 && groupRank === BAND) return true;
+  return false;
+}
+
+function PodiumPlace({
+  place,
+  row,
 }: {
-  kind: "promo" | "releg";
-  children: ReactNode;
+  place: 1 | 2 | 3;
+  row: GroupRow | undefined;
 }) {
+  const metal =
+    place === 1 ? METAL.gold : place === 2 ? METAL.silver : METAL.bronze;
   const label =
-    kind === "promo" ? "Promotion band" : "Relegation band";
-  const tone =
-    kind === "promo"
-      ? "border-emerald-600/55 bg-emerald-500/[0.06]"
-      : "border-orange-600/55 bg-orange-500/[0.06]";
+    place === 1
+      ? "Current Champion"
+      : place === 2
+        ? "Second Place"
+        : "Third Place";
+  const portrait = place === 1 ? 88 : 68;
+  const platformH = place === 1 ? 56 : place === 2 ? 40 : 32;
+  const name = row ? displayName(row.playerId) : "—";
+
   return (
     <div
-      className={`relative my-1.5 overflow-hidden rounded-md border border-dashed ${tone}`}
-      role="group"
-      aria-label={label}
+      className={`flex flex-col items-center ${
+        place === 1 ? "z-[1] -mt-3" : "mt-4"
+      }`}
+      style={{ width: place === 1 ? "38%" : "31%" }}
     >
+      <div className="relative mb-2">
+        <Portrait name={name} size={portrait} ring={metal} />
+        <span
+          className="absolute -bottom-1 left-1/2 flex h-5 w-5 -translate-x-1/2 items-center justify-center rounded-full text-[10px] font-bold text-white"
+          style={{ backgroundColor: metal }}
+        >
+          {place}
+        </span>
+      </div>
+      <p className="mt-2 max-w-full truncate text-center text-sm font-semibold text-[#142033]">
+        {name}
+      </p>
       <p
-        className={`px-3 pt-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] ${
-          kind === "promo" ? "text-emerald-800/70" : "text-orange-800/70"
-        }`}
+        className="mt-1 text-[10px] font-semibold uppercase tracking-[0.14em]"
+        style={{ color: metal }}
       >
         {label}
       </p>
-      {children}
+      <div
+        className="mt-3 w-full rounded-md border border-black/[0.04]"
+        style={{
+          height: platformH,
+          background: `linear-gradient(180deg, ${metal}33 0%, ${metal}14 100%)`,
+          boxShadow: `inset 0 1px 0 ${metal}`,
+        }}
+      />
     </div>
   );
 }
 
-function GroupRowView({
-  row,
-  striped,
-  showChampionRule,
-  expanded,
-  onToggle,
-}: {
-  row: GroupRow;
-  striped: boolean;
-  showChampionRule: boolean;
-  expanded: boolean;
-  onToggle: () => void;
-}) {
-  const theme = GROUP_THEME[row.group];
-  const move = movementLabel(row.movement);
-  const num = playerNumber(row.playerId);
-  const stripe = striped ? theme.stripe : "bg-transparent";
+function TopPerformers({ top }: { top: GroupRow[] }) {
+  const first = top[0];
+  const second = top[1];
+  const third = top[2];
 
   return (
-    <div>
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={expanded}
-        className={`flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors hover:brightness-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-mets-navy ${stripe}`}
-      >
-        <span
-          className={`w-8 shrink-0 font-display text-lg tabular-nums leading-none ${theme.ink}`}
-        >
-          {row.groupRank}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className={`block truncate font-medium ${theme.ink}`}>
-            {num != null && (
-              <span className="mr-1.5 opacity-40">#{num}</span>
-            )}
-            {playerName(row.playerId)}
-          </span>
-          <span className="mt-1 flex flex-wrap gap-1">
-            {PILLAR_ORDER.map((pillar) => (
-              <span
-                key={pillar}
-                className="rounded px-1.5 py-0.5 text-[10px] tabular-nums tracking-wide text-mets-navy/55 bg-white/45"
-              >
-                {PILLAR_SHORT[pillar]} {row.pillars[pillar]}
-              </span>
-            ))}
-          </span>
-        </span>
-        <span className="flex shrink-0 flex-col items-end gap-1">
-          <span className={`font-display text-xl tabular-nums ${theme.ink}`}>
-            {row.total}
-          </span>
-          <span
-            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${move.cls}`}
-          >
-            {move.text}
-          </span>
-        </span>
-      </button>
-      {showChampionRule && (
-        <div
-          className="mx-3 h-0.5 bg-gradient-to-r from-amber-500 via-mets-orange to-amber-400"
-          aria-hidden
-          title="Group One champion line"
-        />
-      )}
-      {expanded && (
-        <div className="border-t border-black/5 bg-white/40 px-3 py-2.5 text-xs text-mets-navy/60">
-          Overall week rank #{row.rank} · tap again to collapse
-        </div>
-      )}
-    </div>
-  );
-}
+    <section className="rounded-2xl border border-[#002d72]/10 bg-white/90 p-5 shadow-sm backdrop-blur-sm sm:p-6">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6a7383]">
+        Top Performers
+      </p>
+      <p className="mt-1 text-sm text-[#5b6575]">
+        Highest-ranked players in Group One this week
+      </p>
 
-function GroupBlock({
-  group,
-  rows,
-  expandedId,
-  onToggle,
-}: {
-  group: GroupId;
-  rows: GroupRow[];
-  expandedId: string | null;
-  onToggle: (id: string) => void;
-}) {
-  const theme = GROUP_THEME[group];
-  const size = rows.length;
-
-  type Segment =
-    | { type: "rows"; rows: GroupRow[] }
-    | { type: "band"; kind: "promo" | "releg"; rows: GroupRow[] };
-
-  const segments = useMemo(() => {
-    const out: Segment[] = [];
-    let i = 0;
-    while (i < rows.length) {
-      const kind = bandKind(group, rows[i].groupRank, size);
-      if (kind) {
-        const bandRows: GroupRow[] = [];
-        while (
-          i < rows.length &&
-          bandKind(group, rows[i].groupRank, size) === kind
-        ) {
-          bandRows.push(rows[i]);
-          i += 1;
-        }
-        out.push({ type: "band", kind, rows: bandRows });
-      } else {
-        const plain: GroupRow[] = [];
-        while (
-          i < rows.length &&
-          bandKind(group, rows[i].groupRank, size) == null
-        ) {
-          plain.push(rows[i]);
-          i += 1;
-        }
-        out.push({ type: "rows", rows: plain });
-      }
-    }
-    return out;
-  }, [group, rows, size]);
-
-  let stripeIndex = 0;
-
-  return (
-    <section className={`overflow-hidden ${theme.wash}`}>
-      <header
-        className={`flex items-end justify-between border-b border-black/10 px-3 py-2.5 ${theme.stripe}`}
-      >
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-mets-navy/45">
-            Competitive tier
-          </p>
-          <h2 className={`font-display text-xl tracking-wide ${theme.label}`}>
-            {GROUP_LABELS[group]}
-          </h2>
-        </div>
-        <span className={`font-display text-sm opacity-50 ${theme.label}`}>
-          {size}
-        </span>
-      </header>
-
-      {segments.map((seg, segIdx) => {
-        const body = seg.rows.map((row) => {
-          const striped = stripeIndex % 2 === 1;
-          stripeIndex += 1;
-          return (
-            <GroupRowView
-              key={row.playerId}
-              row={row}
-              striped={striped}
-              showChampionRule={group === 1 && row.groupRank === 1}
-              expanded={expandedId === row.playerId}
-              onToggle={() => onToggle(row.playerId)}
-            />
-          );
-        });
-        if (seg.type === "band") {
-          return (
-            <BandShell key={`band-${group}-${segIdx}`} kind={seg.kind}>
-              {body}
-            </BandShell>
-          );
-        }
-        return <div key={`rows-${group}-${segIdx}`}>{body}</div>;
-      })}
+      <div className="mt-8 flex items-end justify-center gap-2 sm:gap-3">
+        <PodiumPlace place={2} row={second} />
+        <PodiumPlace place={1} row={first} />
+        <PodiumPlace place={3} row={third} />
+      </div>
     </section>
   );
 }
 
-type Props = {
-  standings: StandingWithMovement[];
-  weekEnd: string;
-  weekEnds: string[];
-  onWeekChange: (weekEnd: string) => void;
-  complexLabel: string;
-};
+function VerticalGroupLabel({ group }: { group: GroupId }) {
+  const color = GROUP_COLOR[group];
+  return (
+    <div
+      className="absolute bottom-2 top-2 left-0 flex w-5 flex-col items-center"
+      aria-hidden
+    >
+      <span
+        className="w-px flex-1"
+        style={{ backgroundColor: `${color}66` }}
+      />
+      <span
+        className="py-2 text-[9px] font-semibold tracking-[0.16em] text-mets-navy whitespace-nowrap"
+        style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
+      >
+        {GROUP_LABELS[group]}
+      </span>
+      <span
+        className="w-px flex-1"
+        style={{ backgroundColor: `${color}66` }}
+      />
+    </div>
+  );
+}
 
-export default function ActiveGroupsBoard({
-  standings,
+function Leaderboard({
+  byGroup,
   weekEnd,
   weekEnds,
   onWeekChange,
-  complexLabel,
-}: Props) {
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  empty,
+}: {
+  byGroup: Record<GroupId, GroupRow[]>;
+  weekEnd: string;
+  weekEnds: string[];
+  onWeekChange: (v: string) => void;
+  empty?: boolean;
+}) {
+  return (
+    <aside className="rounded-2xl border border-[#002d72]/10 bg-white/90 p-4 shadow-sm backdrop-blur-sm sm:p-5">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6a7383]">
+            Active Groups Leaderboard
+          </p>
+          <p className="mt-1 text-sm text-[#5b6575]">
+            Overall practice performance this week
+          </p>
+        </div>
+        <select
+          value={weekEnd}
+          onChange={(e) => onWeekChange(e.target.value)}
+          className="rounded-lg border border-[#002d72]/12 bg-white px-2.5 py-1.5 text-xs font-medium text-mets-navy"
+        >
+          {weekEnds.map((we) => (
+            <option key={we} value={we}>
+              {formatWeekLabel(we)}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {empty ? (
+        <p className="mt-8 text-sm text-[#5b6575]">
+          No results for this week yet.
+        </p>
+      ) : (
+        <>
+          <div className="mt-4 grid grid-cols-[1.75rem_1.5rem_1rem_1fr_2.5rem] items-center gap-x-1.5 px-1 pl-6 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8a93a3]">
+            <span />
+            <span>#</span>
+            <span />
+            <span>Player</span>
+            <span className="text-right">Pts</span>
+          </div>
+
+          <div className="mt-1 overflow-hidden rounded-xl border border-[#002d72]/06">
+            {([1, 2, 3] as GroupId[]).map((group) => {
+              const rows = byGroup[group];
+              const size = rows.length;
+              const tint = GROUP_COLOR[group];
+              return (
+                <div key={group} className="relative">
+                  <VerticalGroupLabel group={group} />
+                  <ul className="pl-5">
+                    {rows.map((row, idx) => {
+                      const name = displayName(row.playerId);
+                      const move = projectedMove(group, row.groupRank, size);
+                      const isChamp = group === 1 && row.groupRank === 1;
+                      const showDotted = dottedAfterRank(
+                        group,
+                        row.groupRank,
+                        size,
+                      );
+                      const zebra = idx % 2 === 1;
+
+                      return (
+                        <li key={row.playerId}>
+                          <div
+                            className="grid grid-cols-[1.75rem_1.5rem_1rem_1fr_2.5rem] items-center gap-x-1.5 px-2 py-2.5"
+                            style={{
+                              backgroundColor: zebra
+                                ? `${tint}1A`
+                                : `${tint}14`,
+                              borderTop:
+                                group === 1 && row.groupRank === 1
+                                  ? "1px solid rgba(0,45,114,0.12)"
+                                  : undefined,
+                              borderBottom: isChamp
+                                ? "3px solid #002d72"
+                                : undefined,
+                            }}
+                          >
+                            <Portrait name={name} size={28} />
+                            <span className="text-sm font-semibold tabular-nums text-[#6a7383]">
+                              {row.groupRank}
+                            </span>
+                            <DirectionSlot kind={move} />
+                            <span className="truncate text-sm font-medium text-[#142033]">
+                              {name}
+                            </span>
+                            <span className="text-right text-sm font-semibold tabular-nums text-[#142033]">
+                              {row.total}
+                            </span>
+                          </div>
+                          {showDotted && (
+                            <div
+                              className="mx-2 border-t border-dashed border-[#9aa3b2]/70"
+                              aria-hidden
+                            />
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
+    </aside>
+  );
+}
+
+export default function ActiveGroupsBoard() {
+  const { complex } = useComplex();
+  const roster = useMemo(() => playersForComplex(complex), [complex]);
+  const weekEnds = useMemo(() => listWeekEnds(competitionDays), []);
+  const [weekEnd, setWeekEnd] = useState(
+    () => weekEnds[weekEnds.length - 1] ?? "",
+  );
+
+  const standings = useMemo(() => {
+    if (!weekEnd) return [];
+    return standingsWithMovement(
+      roster,
+      competitionDays,
+      playerDayPoints,
+      weekEnd,
+    );
+  }, [weekEnd, roster]);
 
   const byGroup = useMemo(() => {
     const map: Record<GroupId, GroupRow[]> = { 1: [], 2: [], 3: [] };
@@ -307,73 +390,50 @@ export default function ActiveGroupsBoard({
     return map;
   }, [standings]);
 
-  const champ = champion(standings);
-  const champPlayer = champ ? playerName(champ.playerId) : null;
-
-  const toggle = (id: string) =>
-    setExpandedId((prev) => (prev === id ? null : id));
-
   return (
-    <div className="animate-fade-in">
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-mets-navy/45">
-            Competition week · {complexLabel}
-          </p>
-          <select
-            value={weekEnd}
-            onChange={(e) => {
-              onWeekChange(e.target.value);
-              setExpandedId(null);
-            }}
-            className="mt-1 rounded-lg border border-mets-navy/20 bg-white/90 px-3 py-2 text-sm font-medium text-mets-navy focus:outline-none focus:ring-2 focus:ring-mets-navy/25"
-          >
-            {weekEnds.map((we) => (
-              <option key={we} value={we}>
-                {formatWeekLabel(we)} (Sun {we})
-              </option>
-            ))}
-          </select>
-        </div>
+    <div className="min-h-screen bg-transparent text-mets-navy">
+      <main className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pt-10">
+        <Link
+          href="/"
+          className="text-sm font-medium text-mets-navy/55 transition-colors hover:text-mets-navy"
+        >
+          ← Rookie Ball Competition Tracker
+        </Link>
 
-        {champ && champPlayer && (
-          <div className="border-l-2 border-amber-500 bg-amber-50/80 px-4 py-3 text-left sm:text-right">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-800">
-              Group One champion
+        <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1.85fr)_minmax(280px,1fr)] lg:items-start lg:gap-6">
+          <section>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#2f6bff]">
+              Active Groups · {COMPLEX_LABELS[complex]}
             </p>
-            <p className="font-display text-2xl tracking-wide text-mets-navy">
-              {champPlayer}
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#142033] sm:text-4xl">
+              Standings & Recognition
+            </h1>
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#5b6575]">
+              See where you rank within your group, how overall practice
+              performance stacks up, and who sits in the promotion and
+              relegation bands.
             </p>
-            <p className="text-sm text-mets-navy/55">
-              {champ.total} pts this week · prize week
-            </p>
-          </div>
-        )}
-      </div>
 
-      <div className="overflow-hidden rounded-lg border border-mets-navy/10 shadow-sm">
-        <div className="flex items-center gap-3 border-b border-mets-navy/10 bg-white/80 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-mets-navy/45">
-          <span className="w-8">Rk</span>
-          <span className="flex-1">Player</span>
-          <span className="w-14 text-right">Pts</span>
-        </div>
+            <div className="mt-6">
+              {standings.length === 0 ? (
+                <p className="rounded-2xl border border-[#002d72]/10 bg-white/80 px-5 py-10 text-sm text-[#5b6575]">
+                  No competition results for this week yet.
+                </p>
+              ) : (
+                <TopPerformers top={byGroup[1].slice(0, 3)} />
+              )}
+            </div>
+          </section>
 
-        {([1, 2, 3] as GroupId[]).map((g) => (
-          <GroupBlock
-            key={g}
-            group={g}
-            rows={byGroup[g]}
-            expandedId={expandedId}
-            onToggle={toggle}
+          <Leaderboard
+            byGroup={byGroup}
+            weekEnd={weekEnd}
+            weekEnds={weekEnds}
+            onWeekChange={setWeekEnd}
+            empty={standings.length === 0}
           />
-        ))}
-      </div>
-
-      <p className="mt-8 text-center text-xs text-mets-navy/40">
-        Ranked within each group. Green / light blue / purple mark Group One,
-        Two, and Three. Dotted bands flag three-player promotion and relegation
-        zones; the solid line under #1 marks the Group One champion.
-      </p>
+        </div>
+      </main>
     </div>
   );
 }
