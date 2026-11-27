@@ -211,17 +211,23 @@ function VerticalGroupLabel({ group }: { group: GroupId }) {
   const color = GROUP_COLOR[group];
   return (
     <div
-      className="absolute bottom-1.5 top-1.5 left-0 flex w-4 flex-col items-center"
+      className="absolute bottom-1.5 top-1.5 left-0 z-[1] flex w-5 flex-col items-center"
       aria-hidden
     >
-      <span className="w-px flex-1" style={{ backgroundColor: `${color}66` }} />
       <span
-        className="py-1.5 text-[8px] font-semibold tracking-[0.14em] text-mets-navy whitespace-nowrap"
+        className="w-[1.5px] flex-1 rounded-full"
+        style={{ backgroundColor: color }}
+      />
+      <span
+        className="py-2 text-[11px] font-bold tracking-[0.16em] text-mets-navy whitespace-nowrap"
         style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
       >
         {GROUP_LABELS[group]}
       </span>
-      <span className="w-px flex-1" style={{ backgroundColor: `${color}66` }} />
+      <span
+        className="w-[1.5px] flex-1 rounded-full"
+        style={{ backgroundColor: color }}
+      />
     </div>
   );
 }
@@ -239,7 +245,7 @@ function GroupColumn({
   return (
     <div className="relative min-w-0 flex-1">
       <VerticalGroupLabel group={group} />
-      <ul className="pl-4">
+      <ul className="pl-6">
         {rows.map((row, idx) => {
           const name = displayName(row.playerId);
           const move = projectedMove(group, row.groupRank, size);
@@ -339,7 +345,7 @@ function Leaderboard({
                     : ""
                 }
               >
-                <div className="grid grid-cols-[1.5rem_1.25rem_0.875rem_minmax(0,1fr)_2.25rem] items-center gap-x-1.5 px-2 py-1.5 pl-6 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#8a93a3]">
+                <div className="grid grid-cols-[1.5rem_1.25rem_0.875rem_minmax(0,1fr)_2.25rem] items-center gap-x-1.5 px-2 py-1.5 pl-7 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#8a93a3]">
                   <span />
                   <span>#</span>
                   <span />
