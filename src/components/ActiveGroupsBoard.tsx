@@ -55,7 +55,6 @@ function initials(name: string) {
   return name.slice(0, 2).toUpperCase();
 }
 
-/** Neutral circular portrait placeholder (no photo assets yet). */
 function Portrait({
   name,
   size,
@@ -72,7 +71,7 @@ function Portrait({
         width: size,
         height: size,
         border: ring ? `2px solid ${ring}` : "1px solid rgba(0,45,114,0.08)",
-        fontSize: Math.max(10, Math.round(size * 0.32)),
+        fontSize: Math.max(9, Math.round(size * 0.32)),
         fontWeight: 600,
       }}
       aria-hidden
@@ -82,15 +81,11 @@ function Portrait({
   );
 }
 
-function DirectionSlot({
-  kind,
-}: {
-  kind: "promo" | "releg" | null;
-}) {
+function DirectionSlot({ kind }: { kind: "promo" | "releg" | null }) {
   return (
-    <span className="inline-flex w-4 shrink-0 items-center justify-center">
+    <span className="inline-flex w-3.5 shrink-0 items-center justify-center">
       {kind === "promo" && (
-        <svg width="10" height="10" viewBox="0 0 10 10" aria-label="Promotion">
+        <svg width="9" height="9" viewBox="0 0 10 10" aria-label="Promotion">
           <path
             d="M5 1.5 L8.5 6.5 H1.5 Z"
             fill="none"
@@ -101,7 +96,7 @@ function DirectionSlot({
         </svg>
       )}
       {kind === "releg" && (
-        <svg width="10" height="10" viewBox="0 0 10 10" aria-label="Relegation">
+        <svg width="9" height="9" viewBox="0 0 10 10" aria-label="Relegation">
           <path
             d="M5 8.5 L8.5 3.5 H1.5 Z"
             fill="none"
@@ -127,7 +122,6 @@ function projectedMove(
   return null;
 }
 
-/** Dotted threshold after this groupRank (between rank and rank+1). */
 function dottedAfterRank(group: GroupId, groupRank: number, groupSize: number) {
   if (group === 1 && groupRank === groupSize - BAND) return true;
   if (group === 2 && (groupRank === BAND || groupRank === groupSize - BAND)) {
@@ -152,37 +146,37 @@ function PodiumPlace({
       : place === 2
         ? "Second Place"
         : "Third Place";
-  const portrait = place === 1 ? 104 : 80;
-  const platformH = place === 1 ? 64 : place === 2 ? 48 : 40;
+  const portrait = place === 1 ? 72 : 56;
+  const platformH = place === 1 ? 36 : place === 2 ? 28 : 22;
   const name = row ? displayName(row.playerId) : "—";
 
   return (
     <div
       className={`flex flex-col items-center ${
-        place === 1 ? "z-[1] -mt-4" : "mt-6"
+        place === 1 ? "z-[1] -mt-2" : "mt-3"
       }`}
-      style={{ width: place === 1 ? "36%" : "30%" }}
+      style={{ width: place === 1 ? "34%" : "30%" }}
     >
-      <div className="relative mb-2">
+      <div className="relative mb-1.5">
         <Portrait name={name} size={portrait} ring={metal} />
         <span
-          className="absolute -bottom-1 left-1/2 flex h-5 w-5 -translate-x-1/2 items-center justify-center rounded-full text-[10px] font-bold text-white"
+          className="absolute -bottom-1 left-1/2 flex h-4 w-4 -translate-x-1/2 items-center justify-center rounded-full text-[9px] font-bold text-white"
           style={{ backgroundColor: metal }}
         >
           {place}
         </span>
       </div>
-      <p className="mt-2 max-w-full truncate text-center text-sm font-semibold text-[#142033]">
+      <p className="mt-1.5 max-w-full truncate text-center text-sm font-semibold text-[#142033]">
         {name}
       </p>
       <p
-        className="mt-1 text-[10px] font-semibold uppercase tracking-[0.14em]"
+        className="mt-0.5 text-[9px] font-semibold uppercase tracking-[0.14em]"
         style={{ color: metal }}
       >
         {label}
       </p>
       <div
-        className="mt-3 w-full rounded-md border border-black/[0.04]"
+        className="mt-2 w-full rounded-md border border-black/[0.04]"
         style={{
           height: platformH,
           background: `linear-gradient(180deg, ${metal}33 0%, ${metal}14 100%)`,
@@ -194,25 +188,20 @@ function PodiumPlace({
 }
 
 function TopPerformers({ top }: { top: GroupRow[] }) {
-  const first = top[0];
-  const second = top[1];
-  const third = top[2];
-
   return (
-    <section className="mx-auto w-full max-w-xl rounded-2xl border border-[#002d72]/10 bg-white/95 px-6 py-8 shadow-sm backdrop-blur-sm sm:px-10 sm:py-10">
+    <section className="mx-auto w-full max-w-lg rounded-2xl border border-[#002d72]/10 bg-white/95 px-6 py-5 shadow-sm backdrop-blur-sm sm:px-8 sm:py-6">
       <div className="text-center">
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6a7383]">
           Top Performers
         </p>
-        <p className="mt-1 text-sm text-[#5b6575]">
+        <p className="mt-0.5 text-sm text-[#5b6575]">
           Highest-ranked players in Group One this week
         </p>
       </div>
-
-      <div className="mt-10 flex items-end justify-center gap-3 sm:gap-5">
-        <PodiumPlace place={2} row={second} />
-        <PodiumPlace place={1} row={first} />
-        <PodiumPlace place={3} row={third} />
+      <div className="mt-5 flex items-end justify-center gap-3 sm:gap-4">
+        <PodiumPlace place={2} row={top[1]} />
+        <PodiumPlace place={1} row={top[0]} />
+        <PodiumPlace place={3} row={top[2]} />
       </div>
     </section>
   );
@@ -222,23 +211,77 @@ function VerticalGroupLabel({ group }: { group: GroupId }) {
   const color = GROUP_COLOR[group];
   return (
     <div
-      className="absolute bottom-2 top-2 left-0 flex w-5 flex-col items-center"
+      className="absolute bottom-1.5 top-1.5 left-0 flex w-4 flex-col items-center"
       aria-hidden
     >
+      <span className="w-px flex-1" style={{ backgroundColor: `${color}66` }} />
       <span
-        className="w-px flex-1"
-        style={{ backgroundColor: `${color}66` }}
-      />
-      <span
-        className="py-2 text-[9px] font-semibold tracking-[0.16em] text-mets-navy whitespace-nowrap"
+        className="py-1.5 text-[8px] font-semibold tracking-[0.14em] text-mets-navy whitespace-nowrap"
         style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
       >
         {GROUP_LABELS[group]}
       </span>
-      <span
-        className="w-px flex-1"
-        style={{ backgroundColor: `${color}66` }}
-      />
+      <span className="w-px flex-1" style={{ backgroundColor: `${color}66` }} />
+    </div>
+  );
+}
+
+function GroupColumn({
+  group,
+  rows,
+}: {
+  group: GroupId;
+  rows: GroupRow[];
+}) {
+  const size = rows.length;
+  const tint = GROUP_COLOR[group];
+
+  return (
+    <div className="relative min-w-0 flex-1">
+      <VerticalGroupLabel group={group} />
+      <ul className="pl-4">
+        {rows.map((row, idx) => {
+          const name = displayName(row.playerId);
+          const move = projectedMove(group, row.groupRank, size);
+          const isChamp = group === 1 && row.groupRank === 1;
+          const showDotted = dottedAfterRank(group, row.groupRank, size);
+          const zebra = idx % 2 === 1;
+
+          return (
+            <li key={row.playerId}>
+              <div
+                className="grid grid-cols-[1.5rem_1.25rem_0.875rem_minmax(0,1fr)_2.25rem] items-center gap-x-1.5 px-2 py-1.5"
+                style={{
+                  backgroundColor: zebra ? `${tint}1A` : `${tint}14`,
+                  borderTop:
+                    group === 1 && row.groupRank === 1
+                      ? "1px solid rgba(0,45,114,0.12)"
+                      : undefined,
+                  borderBottom: isChamp ? "2.5px solid #002d72" : undefined,
+                }}
+              >
+                <Portrait name={name} size={22} />
+                <span className="text-xs font-semibold tabular-nums text-[#6a7383]">
+                  {row.groupRank}
+                </span>
+                <DirectionSlot kind={move} />
+                <span className="truncate text-xs font-medium text-[#142033] sm:text-sm">
+                  {name}
+                </span>
+                <span className="text-right text-xs font-semibold tabular-nums text-[#142033] sm:text-sm">
+                  {row.total}
+                </span>
+              </div>
+              {showDotted && (
+                <div
+                  className="mx-1.5 border-t border-dashed border-[#9aa3b2]/70"
+                  aria-hidden
+                />
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
@@ -257,13 +300,13 @@ function Leaderboard({
   empty?: boolean;
 }) {
   return (
-    <aside className="rounded-2xl border border-[#002d72]/10 bg-white/90 p-4 shadow-sm backdrop-blur-sm sm:p-5">
-      <div className="flex items-start justify-between gap-3">
+    <section className="w-full rounded-2xl border border-[#002d72]/10 bg-white/90 p-4 shadow-sm backdrop-blur-sm sm:p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6a7383]">
             Active Groups Leaderboard
           </p>
-          <p className="mt-1 text-sm text-[#5b6575]">
+          <p className="mt-0.5 text-sm text-[#5b6575]">
             Overall practice performance this week
           </p>
         </div>
@@ -281,85 +324,35 @@ function Leaderboard({
       </div>
 
       {empty ? (
-        <p className="mt-8 text-sm text-[#5b6575]">
+        <p className="mt-6 text-sm text-[#5b6575]">
           No results for this week yet.
         </p>
       ) : (
-        <>
-          <div className="mt-4 grid grid-cols-[2rem_1.75rem_1.25rem_minmax(0,1fr)_3rem] items-center gap-x-2 px-1 pl-6 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8a93a3]">
-            <span />
-            <span>#</span>
-            <span />
-            <span>Player</span>
-            <span className="text-right">Pts</span>
-          </div>
-
-          <div className="mt-1 overflow-hidden rounded-xl border border-[#002d72]/06">
-            {([1, 2, 3] as GroupId[]).map((group) => {
-              const rows = byGroup[group];
-              const size = rows.length;
-              const tint = GROUP_COLOR[group];
-              return (
-                <div key={group} className="relative">
-                  <VerticalGroupLabel group={group} />
-                  <ul className="pl-5">
-                    {rows.map((row, idx) => {
-                      const name = displayName(row.playerId);
-                      const move = projectedMove(group, row.groupRank, size);
-                      const isChamp = group === 1 && row.groupRank === 1;
-                      const showDotted = dottedAfterRank(
-                        group,
-                        row.groupRank,
-                        size,
-                      );
-                      const zebra = idx % 2 === 1;
-
-                      return (
-                        <li key={row.playerId}>
-                          <div
-                            className="grid grid-cols-[2rem_1.75rem_1.25rem_minmax(0,1fr)_3rem] items-center gap-x-2 px-3 py-2.5"
-                            style={{
-                              backgroundColor: zebra
-                                ? `${tint}1A`
-                                : `${tint}14`,
-                              borderTop:
-                                group === 1 && row.groupRank === 1
-                                  ? "1px solid rgba(0,45,114,0.12)"
-                                  : undefined,
-                              borderBottom: isChamp
-                                ? "3px solid #002d72"
-                                : undefined,
-                            }}
-                          >
-                            <Portrait name={name} size={28} />
-                            <span className="text-sm font-semibold tabular-nums text-[#6a7383]">
-                              {row.groupRank}
-                            </span>
-                            <DirectionSlot kind={move} />
-                            <span className="truncate text-sm font-medium text-[#142033]">
-                              {name}
-                            </span>
-                            <span className="text-right text-sm font-semibold tabular-nums text-[#142033]">
-                              {row.total}
-                            </span>
-                          </div>
-                          {showDotted && (
-                            <div
-                              className="mx-2 border-t border-dashed border-[#9aa3b2]/70"
-                              aria-hidden
-                            />
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ul>
+        <div className="mt-3 overflow-hidden rounded-xl border border-[#002d72]/06">
+          <div className="grid grid-cols-1 md:grid-cols-3">
+            {([1, 2, 3] as GroupId[]).map((group) => (
+              <div
+                key={group}
+                className={
+                  group < 3
+                    ? "border-b border-[#002d72]/06 md:border-b-0 md:border-r"
+                    : ""
+                }
+              >
+                <div className="grid grid-cols-[1.5rem_1.25rem_0.875rem_minmax(0,1fr)_2.25rem] items-center gap-x-1.5 px-2 py-1.5 pl-6 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#8a93a3]">
+                  <span />
+                  <span>#</span>
+                  <span />
+                  <span>Player</span>
+                  <span className="text-right">Pts</span>
                 </div>
-              );
-            })}
+                <GroupColumn group={group} rows={byGroup[group]} />
+              </div>
+            ))}
           </div>
-        </>
+        </div>
       )}
-    </aside>
+    </section>
   );
 }
 
@@ -394,7 +387,7 @@ export default function ActiveGroupsBoard() {
 
   return (
     <div className="min-h-screen bg-transparent text-mets-navy">
-      <main className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8 sm:pt-10">
+      <main className="relative z-10 mx-auto w-full max-w-[1600px] px-4 pb-10 pt-6 sm:px-6 lg:px-8 sm:pt-8">
         <Link
           href="/"
           className="text-sm font-medium text-mets-navy/55 transition-colors hover:text-mets-navy"
@@ -402,31 +395,33 @@ export default function ActiveGroupsBoard() {
           ← Rookie Ball Competition Tracker
         </Link>
 
-        <div className="mt-5">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#2f6bff]">
-            Active Groups · {COMPLEX_LABELS[complex]}
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#142033] sm:text-4xl">
-            Standings & Recognition
-          </h1>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[#5b6575]">
-            See where you rank within your group, how overall practice
-            performance stacks up, and who sits in the promotion and
-            relegation bands.
-          </p>
+        <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#2f6bff]">
+              Active Groups · {COMPLEX_LABELS[complex]}
+            </p>
+            <h1 className="mt-1.5 text-3xl font-semibold tracking-tight text-[#142033] sm:text-4xl">
+              Standings & Recognition
+            </h1>
+            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#5b6575]">
+              See where you rank within your group, how overall practice
+              performance stacks up, and who sits in the promotion and
+              relegation bands.
+            </p>
+          </div>
         </div>
 
-        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-center lg:gap-10 xl:gap-12">
-          <section className="flex justify-center lg:justify-center">
-            {standings.length === 0 ? (
-              <p className="w-full rounded-2xl border border-[#002d72]/10 bg-white/80 px-5 py-10 text-center text-sm text-[#5b6575]">
-                No competition results for this week yet.
-              </p>
-            ) : (
-              <TopPerformers top={byGroup[1].slice(0, 3)} />
-            )}
-          </section>
+        <div className="mt-6 flex justify-center">
+          {standings.length === 0 ? (
+            <p className="w-full max-w-lg rounded-2xl border border-[#002d72]/10 bg-white/80 px-5 py-8 text-center text-sm text-[#5b6575]">
+              No competition results for this week yet.
+            </p>
+          ) : (
+            <TopPerformers top={byGroup[1].slice(0, 3)} />
+          )}
+        </div>
 
+        <div className="mt-6">
           <Leaderboard
             byGroup={byGroup}
             weekEnd={weekEnd}
