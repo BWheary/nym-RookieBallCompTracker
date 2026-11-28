@@ -404,9 +404,9 @@ export default function ActiveGroupsBoard() {
           <h1 className="text-3xl font-semibold tracking-tight text-[#142033] sm:text-4xl">
             Current Standings
           </h1>
-          <p className="mx-auto mt-2 max-w-2xl text-sm font-bold leading-relaxed text-[#142033]">
-            &ldquo;The lessons of competition are lessons for life.&rdquo; — Robert
-            Kennedy
+          <p className="mx-auto mt-2 max-w-2xl text-sm font-medium leading-relaxed text-[#5b6575]">
+            &ldquo;The lessons of competition are lessons for life.&rdquo; —{" "}
+            <span className="italic">Robert Kennedy</span>
           </p>
 
           <div className="mt-6 w-full flex justify-center">
