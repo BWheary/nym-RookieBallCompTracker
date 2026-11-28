@@ -150,17 +150,6 @@ export default function LaunchQualityScene({ presentation = false }: Props) {
         </PlaybackProvider>
       </Canvas>
 
-      {!presentation && (
-        <div className="pointer-events-none absolute left-4 top-4 max-w-[14rem]">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/55">
-            Launch window
-          </p>
-          <p className="mt-1 text-sm font-medium text-white/90">
-            8° – 32° · clear the screens
-          </p>
-        </div>
-      )}
-
       {presentation && (
         <div className="pointer-events-none absolute inset-x-0 bottom-8 flex justify-center">
           <p className="rounded-full bg-black/35 px-4 py-2 text-sm font-medium tracking-wide text-white/90 backdrop-blur-sm">
