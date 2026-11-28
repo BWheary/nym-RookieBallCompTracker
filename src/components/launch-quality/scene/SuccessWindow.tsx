@@ -276,18 +276,6 @@ export default function SuccessWindow({
       topRight: ray(sampleHigh, az1),
       botLeft: ray(sampleLow, az0),
       botRight: ray(sampleLow, az1),
-      topLoop: [
-        ...topNear,
-        ...ray(sampleHigh, az1).slice(1),
-        ...[...topFar].reverse(),
-        ...ray(sampleHigh, az0).slice(1).reverse(),
-      ],
-      botLoop: [
-        ...botNear,
-        ...ray(sampleLow, az1).slice(1),
-        ...[...botFar].reverse(),
-        ...ray(sampleLow, az0).slice(1).reverse(),
-      ],
       leftFar: [sampleLow(az0, far), sampleHigh(az0, far)],
       rightFar: [sampleLow(az1, far), sampleHigh(az1, far)],
       midBot: sampleLow(midAz, labelDist),
@@ -394,20 +382,68 @@ export default function SuccessWindow({
         </>
       )}
 
-      {/* Catcher expand: closed fair perimeter (azimuth only; rays unchanged) */}
+      {/* Catcher view: matched LF/RF strokes (same width/opacity per pair) */}
       {fairLine > 0.02 && (
         <>
           <Line
-            key={`${morphKey}-ft`}
-            points={perimeter.topLoop}
+            key={`${morphKey}-ftl`}
+            points={perimeter.topLeft}
             color={PERIM_TOP}
             lineWidth={2.0}
             transparent
             opacity={0.95 * opacity * fairLine}
           />
           <Line
-            key={`${morphKey}-fb`}
-            points={perimeter.botLoop}
+            key={`${morphKey}-ftr`}
+            points={perimeter.topRight}
+            color={PERIM_TOP}
+            lineWidth={2.0}
+            transparent
+            opacity={0.95 * opacity * fairLine}
+          />
+          <Line
+            key={`${morphKey}-fbl`}
+            points={perimeter.botLeft}
+            color={PERIM_BOT}
+            lineWidth={1.7}
+            transparent
+            opacity={0.9 * opacity * fairLine}
+          />
+          <Line
+            key={`${morphKey}-fbr`}
+            points={perimeter.botRight}
+            color={PERIM_BOT}
+            lineWidth={1.7}
+            transparent
+            opacity={0.9 * opacity * fairLine}
+          />
+          <Line
+            key={`${morphKey}-ftn`}
+            points={perimeter.topNear}
+            color={PERIM_TOP}
+            lineWidth={1.7}
+            transparent
+            opacity={0.85 * opacity * fairLine}
+          />
+          <Line
+            key={`${morphKey}-fbn`}
+            points={perimeter.botNear}
+            color={PERIM_BOT}
+            lineWidth={1.7}
+            transparent
+            opacity={0.85 * opacity * fairLine}
+          />
+          <Line
+            key={`${morphKey}-ftf`}
+            points={perimeter.topFar}
+            color={PERIM_TOP}
+            lineWidth={1.7}
+            transparent
+            opacity={0.9 * opacity * fairLine}
+          />
+          <Line
+            key={`${morphKey}-fbf`}
+            points={perimeter.botFar}
             color={PERIM_BOT}
             lineWidth={1.7}
             transparent
