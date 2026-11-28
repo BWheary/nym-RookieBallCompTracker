@@ -63,7 +63,7 @@ export default function DecisionsBoard() {
 
         <div className="mt-6 flex flex-col items-center text-center">
           <h1 className="text-3xl font-semibold tracking-tight text-[#142033] sm:text-4xl">
-            Go Zone Competition
+            Own Your Zone
           </h1>
           <p className="mx-auto mt-2 max-w-2xl text-sm font-medium leading-relaxed text-[#5b6575]">
             &ldquo;The work in the shadows prepares you for the lights&rdquo;
