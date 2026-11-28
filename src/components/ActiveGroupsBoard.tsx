@@ -193,9 +193,6 @@ function TopPerformers({ top }: { top: GroupRow[] }) {
         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6a7383]">
           Top Performers
         </p>
-        <p className="mt-0.5 text-sm text-[#5b6575]">
-          Highest-ranked players in Group One this week
-        </p>
       </div>
       <div className="mt-5 flex items-end justify-center gap-3 sm:gap-4">
         <PodiumPlace place={2} row={top[1]} />
