@@ -59,8 +59,12 @@ function VerticalZoneLabel({ zone }: { zone: ZoneId }) {
         style={{ backgroundColor: meta.bar }}
       />
       <span
-        className="py-2 text-[11px] font-bold tracking-[0.16em] text-mets-navy whitespace-nowrap"
-        style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
+        className="py-2 text-[11px] font-bold tracking-[0.16em] whitespace-nowrap"
+        style={{
+          writingMode: "vertical-rl",
+          transform: "rotate(180deg)",
+          color: meta.bar,
+        }}
       >
         {meta.label}
       </span>
