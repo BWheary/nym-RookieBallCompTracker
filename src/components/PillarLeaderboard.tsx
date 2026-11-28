@@ -15,9 +15,9 @@ const ZONE_META: Record<
   ZoneId,
   { label: string; tint: string; bar: string }
 > = {
-  promo: { label: "Promotion", tint: "#47966B", bar: "#2f9d5b" },
-  mid: { label: "Field", tint: "#639BCD", bar: "#6a7383" },
-  releg: { label: "Relegation", tint: "#C35D63", bar: "#d64545" },
+  promo: { label: "Top Performers", tint: "#47966B", bar: "#2f9d5b" },
+  mid: { label: "Middle of the Pack", tint: "#639BCD", bar: "#6a7383" },
+  releg: { label: "Room to Improve", tint: "#C35D63", bar: "#d64545" },
 };
 
 function displayName(id: string) {
