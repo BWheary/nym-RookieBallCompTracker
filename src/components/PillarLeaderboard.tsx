@@ -51,7 +51,7 @@ function VerticalZoneLabel({ zone }: { zone: ZoneId }) {
   const meta = ZONE_META[zone];
   return (
     <div
-      className="absolute inset-y-0 left-0 z-[1] flex w-5 flex-col items-center py-1.5"
+      className="absolute inset-y-0 left-0 z-[1] flex w-5 flex-col items-center gap-2.5 py-1.5"
       aria-hidden
     >
       <span
@@ -59,7 +59,7 @@ function VerticalZoneLabel({ zone }: { zone: ZoneId }) {
         style={{ backgroundColor: meta.bar }}
       />
       <span
-        className="shrink-0 py-2 text-[11px] font-bold tracking-[0.16em] whitespace-nowrap"
+        className="shrink-0 px-0.5 text-[11px] font-bold tracking-[0.16em] whitespace-nowrap"
         style={{
           writingMode: "vertical-rl",
           transform: "rotate(180deg)",
