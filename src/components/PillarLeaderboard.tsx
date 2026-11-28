@@ -79,13 +79,11 @@ function VerticalZoneLabel({ zone }: { zone: ZoneId }) {
 function ZoneColumn({
   zone,
   rows,
-  youId,
   formatValue,
   metricLabel,
 }: {
   zone: ZoneId;
   rows: PillarStandingRow[];
-  youId?: string;
   formatValue: (v: number) => string;
   metricLabel: string;
 }) {
@@ -103,18 +101,13 @@ function ZoneColumn({
       <ul className="min-h-0 flex-1 pl-6">
         {rows.map((row, idx) => {
           const name = displayName(row.playerId);
-          const isYou = row.playerId === youId;
           const zebra = idx % 2 === 1;
           return (
             <li key={`${zone}-${row.playerId}`}>
               <div
                 className="grid grid-cols-[1.5rem_1.25rem_minmax(0,1fr)_2.5rem] items-center gap-x-1.5 px-2 py-1.5"
                 style={{
-                  backgroundColor: isYou
-                    ? "rgba(47,107,255,0.12)"
-                    : zebra
-                      ? `${tint}1A`
-                      : `${tint}14`,
+                  backgroundColor: zebra ? `${tint}1A` : `${tint}14`,
                 }}
               >
                 <Portrait name={name} />
@@ -123,11 +116,6 @@ function ZoneColumn({
                 </span>
                 <span className="truncate text-xs font-medium text-[#142033] sm:text-sm">
                   {name}
-                  {isYou && (
-                    <span className="ml-1.5 text-[10px] font-semibold text-[#2f6bff]">
-                      You
-                    </span>
-                  )}
                 </span>
                 <span className="text-right text-xs font-semibold tabular-nums text-[#142033] sm:text-sm">
                   {formatValue(row.value)}
@@ -168,15 +156,10 @@ export default function PillarLeaderboard({
   // Same 12 / 12 / 11 split as Active Groups (scales with roster size).
   const [topCount, midCount] = groupBucketSizes(n);
   const midEnd = topCount + midCount;
-  const youIndex = Math.min(
-    n - 1,
-    Math.max(0, Math.floor(n * 0.55)),
-  );
 
   const promotion = standings.slice(0, topCount);
   const middle = standings.slice(topCount, midEnd);
   const relegation = standings.slice(midEnd);
-  const youId = standings[youIndex]?.playerId;
 
   return (
     <section className="w-full rounded-2xl border border-[#002d72]/10 bg-white/90 p-4 shadow-sm backdrop-blur-sm sm:p-5">
@@ -222,7 +205,6 @@ export default function PillarLeaderboard({
                 <ZoneColumn
                   zone={zone}
                   rows={rows}
-                  youId={youId}
                   formatValue={formatValue}
                   metricLabel={metricLabel}
                 />
