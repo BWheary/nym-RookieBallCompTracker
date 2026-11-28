@@ -402,12 +402,11 @@ export default function ActiveGroupsBoard() {
 
         <div className="mt-6 flex flex-col items-center text-center">
           <h1 className="text-3xl font-semibold tracking-tight text-[#142033] sm:text-4xl">
-            Standings & Recognition
+            Current Standings
           </h1>
-          <p className="mx-auto mt-1.5 max-w-2xl text-sm leading-relaxed text-[#5b6575]">
-            See where you rank within your group, how overall practice
-            performance stacks up, and who sits in the promotion and
-            relegation bands.
+          <p className="mx-auto mt-2 max-w-2xl text-sm font-bold leading-relaxed text-[#142033]">
+            &ldquo;The lessons of competition are lessons for life.&rdquo; — Robert
+            Kennedy
           </p>
 
           <div className="mt-6 w-full flex justify-center">
