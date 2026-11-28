@@ -75,12 +75,12 @@ export default function LaunchQualityBoard() {
             high-value contact.
           </p>
 
-          <div className="mt-6 w-full max-w-5xl">
+          <div className="mt-8 w-full max-w-5xl">
             <LaunchQualityScene />
           </div>
         </div>
 
-        <div className="mt-6">
+        <div className="mt-8">
           <PillarLeaderboard
             title="Launch Quality"
             weekEnd={weekEnd}
