@@ -306,10 +306,7 @@ function Leaderboard({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6a7383]">
-            Active Groups Leaderboard
-          </p>
-          <p className="mt-0.5 text-sm text-[#5b6575]">
-            Overall practice performance this week
+            Active Groups
           </p>
         </div>
         <select
