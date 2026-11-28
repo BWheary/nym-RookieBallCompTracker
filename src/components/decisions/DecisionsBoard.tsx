@@ -69,6 +69,9 @@ export default function DecisionsBoard() {
             Swing in the green attack window. Take outside. Round one is Three
             Ball; round two is Two Ball on the hitter&apos;s count.
           </p>
+          <p className="mx-auto mt-2 max-w-2xl text-sm font-medium leading-relaxed text-[#5b6575]">
+            &ldquo;The work in the shadows prepares you for the lights&rdquo;
+          </p>
 
           <div className="mt-6 w-full max-w-5xl">
             <DecisionsPlayback />
