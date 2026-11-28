@@ -1,6 +1,6 @@
 "use client";
 
-import { formatWeekLabel } from "@/lib/scoring";
+import { formatWeekLabel, groupBucketSizes } from "@/lib/scoring";
 import { players } from "@/lib/seed";
 
 export type PillarStandingRow = {
@@ -161,16 +161,17 @@ export default function PillarLeaderboard({
   metricLabel,
 }: Props) {
   const n = standings.length;
-  const promoCount = Math.max(1, Math.ceil(n * 0.2));
-  const relegCount = Math.max(1, Math.ceil(n * 0.2));
+  // Same 12 / 12 / 11 split as Active Groups (scales with roster size).
+  const [topCount, midCount] = groupBucketSizes(n);
+  const midEnd = topCount + midCount;
   const youIndex = Math.min(
-    n - relegCount - 1,
-    Math.max(promoCount, Math.floor(n * 0.55)),
+    n - 1,
+    Math.max(0, Math.floor(n * 0.55)),
   );
 
-  const promotion = standings.slice(0, promoCount);
-  const middle = standings.slice(promoCount, Math.max(promoCount, n - relegCount));
-  const relegation = standings.slice(Math.max(promoCount, n - relegCount));
+  const promotion = standings.slice(0, topCount);
+  const middle = standings.slice(topCount, midEnd);
+  const relegation = standings.slice(midEnd);
   const youId = standings[youIndex]?.playerId;
 
   return (
