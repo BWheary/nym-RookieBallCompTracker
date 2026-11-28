@@ -12,13 +12,13 @@ export default function HomeLanding() {
           <Image
             src="/mets-ny-mark.png"
             alt="New York Mets"
-            width={56}
-            height={56}
-            className="mb-3 h-12 w-12 sm:h-14 sm:w-14"
+            width={96}
+            height={96}
+            className="mb-5 h-20 w-20 sm:h-24 sm:w-24"
             priority
             unoptimized
           />
-          <h1 className="whitespace-nowrap font-display text-[clamp(1.2rem,3.8vw,2.5rem)] tracking-[0.04em] text-mets-navy">
+          <h1 className="whitespace-nowrap font-display text-[clamp(1.75rem,5vw,3.5rem)] tracking-[0.04em] text-mets-navy">
             Rookie Ball Competition Tracker
           </h1>
 

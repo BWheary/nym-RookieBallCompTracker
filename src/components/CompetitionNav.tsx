@@ -66,7 +66,7 @@ export default function CompetitionNav() {
     <nav
       ref={navRef}
       aria-label="Competition pillars"
-      className="relative mt-8 w-full max-w-full overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="relative mt-10 w-full max-w-full overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       onMouseLeave={() => setActiveIndex(null)}
     >
       <div className="relative mx-auto flex w-max min-w-full items-center justify-center gap-0 px-1 pb-3 pt-1">
@@ -77,7 +77,7 @@ export default function CompetitionNav() {
               {index > 0 && (
                 <span
                   aria-hidden="true"
-                  className="mx-5 h-3.5 w-px shrink-0 bg-[#002d72]/15 sm:mx-6"
+                  className="mx-6 h-4 w-px shrink-0 bg-[#002d72]/15 sm:mx-10 lg:mx-12"
                 />
               )}
               <Link
@@ -85,7 +85,7 @@ export default function CompetitionNav() {
                   itemRefs.current[index] = el;
                 }}
                 href={action.href}
-                className={`relative whitespace-nowrap px-1 py-0.5 text-[0.95rem] tracking-[0.01em] no-underline transition-[color,font-weight] duration-200 ease-out focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0046aa]/50 motion-reduce:transition-none ${
+                className={`relative whitespace-nowrap px-1 py-0.5 text-lg tracking-[0.01em] no-underline transition-[color,font-weight] duration-200 ease-out focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0046aa]/50 motion-reduce:transition-none sm:text-xl ${
                   isActive
                     ? "font-semibold text-[#0046aa]"
                     : "font-medium text-[#002d72] hover:font-semibold hover:text-[#0046aa]"

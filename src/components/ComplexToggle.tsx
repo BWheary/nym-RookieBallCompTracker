@@ -15,7 +15,7 @@ export default function ComplexToggle() {
     <div
       role="radiogroup"
       aria-label="Select complex"
-      className="mt-5 flex items-center justify-center gap-5 sm:gap-8"
+      className="mt-6 flex items-center justify-center gap-8 sm:gap-12"
       data-active-complex={complex}
     >
       {COMPLEX_OPTIONS.map((option) => {
@@ -33,7 +33,7 @@ export default function ComplexToggle() {
               const next = option.id as ComplexId;
               setComplex(next);
             }}
-            className="cursor-pointer border-0 bg-transparent p-0 text-sm tracking-wide sm:text-base"
+            className="cursor-pointer border-0 bg-transparent p-0 text-base tracking-wide sm:text-lg"
             style={{
               color: selected
                 ? "rgba(0, 45, 114, 1)"
