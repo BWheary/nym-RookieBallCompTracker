@@ -401,30 +401,28 @@ export default function ActiveGroupsBoard() {
           ← Rookie Ball Competition Tracker
         </Link>
 
-        <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#2f6bff]">
-              Active Groups · {COMPLEX_LABELS[complex]}
-            </p>
-            <h1 className="mt-1.5 text-3xl font-semibold tracking-tight text-[#142033] sm:text-4xl">
-              Standings & Recognition
-            </h1>
-            <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#5b6575]">
-              See where you rank within your group, how overall practice
-              performance stacks up, and who sits in the promotion and
-              relegation bands.
-            </p>
-          </div>
-        </div>
+        <div className="mt-6 flex flex-col items-center text-center">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#2f6bff]">
+            Active Groups · {COMPLEX_LABELS[complex]}
+          </p>
+          <h1 className="mt-1.5 text-3xl font-semibold tracking-tight text-[#142033] sm:text-4xl">
+            Standings & Recognition
+          </h1>
+          <p className="mx-auto mt-1.5 max-w-2xl text-sm leading-relaxed text-[#5b6575]">
+            See where you rank within your group, how overall practice
+            performance stacks up, and who sits in the promotion and
+            relegation bands.
+          </p>
 
-        <div className="mt-6 flex justify-center">
-          {standings.length === 0 ? (
-            <p className="w-full max-w-lg rounded-2xl border border-[#002d72]/10 bg-white/80 px-5 py-8 text-center text-sm text-[#5b6575]">
-              No competition results for this week yet.
-            </p>
-          ) : (
-            <TopPerformers top={byGroup[1].slice(0, 3)} />
-          )}
+          <div className="mt-6 w-full flex justify-center">
+            {standings.length === 0 ? (
+              <p className="w-full max-w-lg rounded-2xl border border-[#002d72]/10 bg-white/80 px-5 py-8 text-center text-sm text-[#5b6575]">
+                No competition results for this week yet.
+              </p>
+            ) : (
+              <TopPerformers top={byGroup[1].slice(0, 3)} />
+            )}
+          </div>
         </div>
 
         <div className="mt-6">
