@@ -15,7 +15,6 @@ import {
   playersForComplex,
 } from "@/lib/seed";
 import {
-  COMPLEX_LABELS,
   GROUP_LABELS,
   type GroupId,
   type StandingWithMovement,
@@ -402,10 +401,7 @@ export default function ActiveGroupsBoard() {
         </Link>
 
         <div className="mt-6 flex flex-col items-center text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#2f6bff]">
-            Active Groups · {COMPLEX_LABELS[complex]}
-          </p>
-          <h1 className="mt-1.5 text-3xl font-semibold tracking-tight text-[#142033] sm:text-4xl">
+          <h1 className="text-3xl font-semibold tracking-tight text-[#142033] sm:text-4xl">
             Standings & Recognition
           </h1>
           <p className="mx-auto mt-1.5 max-w-2xl text-sm leading-relaxed text-[#5b6575]">
