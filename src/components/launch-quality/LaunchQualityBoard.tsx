@@ -15,12 +15,11 @@ import {
   players,
   playersForComplex,
 } from "@/lib/seed";
-import { COMPLEX_LABELS } from "@/lib/types";
 
 const LaunchQualityScene = dynamic(() => import("./LaunchQualityScene"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-[320px] w-full items-center justify-center rounded-2xl border border-[#002d72]/10 bg-[#e8eef4] text-sm text-[#6b7380] sm:h-[420px] lg:h-[520px]">
+    <div className="flex h-[320px] w-full items-center justify-center rounded-2xl border border-[#002d72]/10 bg-[#e8eef4] text-sm text-[#6b7380] sm:h-[420px] lg:h-[480px]">
       Loading launch visual…
     </div>
   ),
@@ -28,7 +27,6 @@ const LaunchQualityScene = dynamic(() => import("./LaunchQualityScene"), {
 
 function playerName(id: string) {
   const raw = players.find((p) => p.id === id)?.name ?? id;
-  // Seed stores "Last, F." — show "F. Last" like the board mockup.
   const m = raw.match(/^([^,]+),\s*(.+)$/);
   if (m) return `${m[2].trim()} ${m[1].trim()}`;
   return raw;
@@ -46,6 +44,12 @@ function initials(name: string) {
 function windowPct(points: number) {
   return Math.min(54.8, Math.round((26 + points * 2.05) * 10) / 10);
 }
+
+type StandingRow = {
+  playerId: string;
+  rank: number;
+  pct: number;
+};
 
 export default function LaunchQualityBoard() {
   const { complex } = useComplex();
@@ -80,7 +84,6 @@ export default function LaunchQualityBoard() {
   const n = standings.length;
   const promoCount = Math.max(1, Math.ceil(n * 0.2));
   const relegCount = Math.max(1, Math.ceil(n * 0.2));
-  // Demo “You” near the middle of the board (player-facing v1).
   const youIndex = Math.min(
     n - relegCount - 1,
     Math.max(promoCount, Math.floor(n * 0.55)),
@@ -94,7 +97,7 @@ export default function LaunchQualityBoard() {
 
   return (
     <div className="min-h-screen bg-transparent text-mets-navy">
-      <main className="relative z-10 mx-auto w-full max-w-[1600px] px-4 pb-16 pt-8 sm:px-6 lg:px-8 sm:pt-10">
+      <main className="relative z-10 mx-auto w-full max-w-[1600px] px-4 pb-10 pt-6 sm:px-6 lg:px-8 sm:pt-8">
         <Link
           href="/"
           className="text-sm font-medium text-mets-navy/55 transition-colors hover:text-mets-navy"
@@ -102,34 +105,26 @@ export default function LaunchQualityBoard() {
           ← Rookie Ball Competition Tracker
         </Link>
 
-        <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1.85fr)_minmax(280px,1fr)] lg:items-start lg:gap-6">
-          <section>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#2f6bff]">
-              Launch Quality · {COMPLEX_LABELS[complex]}
-            </p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#142033] sm:text-4xl">
-              Line Drive Window
-            </h1>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#5b6575]">
-              Drive the ball on a line between 8° – 32° to create consistent,
-              high-value contact.
-            </p>
+        <div className="mt-6 flex flex-col items-center text-center">
+          <h1 className="text-3xl font-semibold tracking-tight text-[#142033] sm:text-4xl">
+            Line Drive Window
+          </h1>
+          <p className="mx-auto mt-2 max-w-2xl text-sm font-medium leading-relaxed text-[#5b6575]">
+            Drive the ball on a line between 8° – 32° to create consistent,
+            high-value contact.
+          </p>
 
-            <div className="mt-6">
-              <LaunchQualityScene />
-            </div>
-          </section>
+          <div className="mt-6 w-full max-w-5xl">
+            <LaunchQualityScene />
+          </div>
+        </div>
 
-          <aside className="rounded-2xl border border-[#002d72]/10 bg-white/90 p-4 shadow-sm backdrop-blur-sm sm:p-5">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6a7383]">
-                  Launch Quality Leaderboard
-                </p>
-                <p className="mt-1 text-sm text-[#5b6575]">
-                  % of batted balls between 8° – 32°
-                </p>
-              </div>
+        <div className="mt-6">
+          <section className="w-full rounded-2xl border border-[#002d72]/10 bg-white/90 p-4 shadow-sm backdrop-blur-sm sm:p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6a7383]">
+                Launch Quality
+              </p>
               <select
                 value={weekEnd}
                 onChange={(e) => setWeekEnd(e.target.value)}
@@ -143,44 +138,33 @@ export default function LaunchQualityBoard() {
               </select>
             </div>
 
-            <div className="mt-4 grid grid-cols-[2.25rem_1fr_3.5rem] px-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8a93a3]">
-              <span>#</span>
-              <span>Player</span>
-              <span className="text-right">%</span>
-            </div>
-
-            <div className="mt-2 space-y-3">
+            <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
               <ZoneBlock
                 label="Promotion"
                 hint="Top 20%"
                 tone="promo"
                 rows={promotion}
                 youId={standings[youIndex]?.playerId}
+                metric="%"
               />
-
-              {aroundYou.length > 0 && (
-                <>
-                  <p className="px-2 text-center text-xs text-[#9aa3b2]">···</p>
-                  <ZoneBlock
-                    label=""
-                    hint=""
-                    tone="mid"
-                    rows={aroundYou}
-                    youId={standings[youIndex]?.playerId}
-                  />
-                </>
-              )}
-
-              <p className="px-2 text-center text-xs text-[#9aa3b2]">···</p>
+              <ZoneBlock
+                label="Around You"
+                hint=""
+                tone="mid"
+                rows={aroundYou}
+                youId={standings[youIndex]?.playerId}
+                metric="%"
+              />
               <ZoneBlock
                 label="Relegation"
                 hint="Bottom 20%"
                 tone="releg"
                 rows={relegation}
                 youId={standings[youIndex]?.playerId}
+                metric="%"
               />
             </div>
-          </aside>
+          </section>
         </div>
       </main>
     </div>
@@ -193,47 +177,59 @@ function ZoneBlock({
   tone,
   rows,
   youId,
+  metric,
 }: {
   label: string;
   hint: string;
   tone: "promo" | "mid" | "releg";
-  rows: { playerId: string; rank: number; pct: number }[];
+  rows: StandingRow[];
   youId?: string;
+  metric: "%";
 }) {
   const shell =
     tone === "promo"
       ? "border-[#b7e0c4] bg-[#f2fbf5]"
       : tone === "releg"
         ? "border-[#f0c4c8] bg-[#fff5f5]"
-        : "border-transparent bg-transparent";
+        : "border-[#002d72]/08 bg-[#f7f9fc]";
 
   return (
-    <div className={`relative overflow-hidden rounded-xl border ${shell}`}>
+    <div className={`relative min-w-0 overflow-hidden rounded-xl border ${shell}`}>
       {label && (
         <div
           className={`absolute bottom-2 top-2 left-0 flex w-5 flex-col items-center justify-center gap-1 rounded-r-md py-2 text-white ${
-            tone === "promo" ? "bg-[#2f9d5b]" : "bg-[#d64545]"
+            tone === "promo"
+              ? "bg-[#2f9d5b]"
+              : tone === "releg"
+                ? "bg-[#d64545]"
+                : "bg-[#6a7383]"
           }`}
         >
           <span className="text-[10px] leading-none">
-            {tone === "promo" ? "↑" : "↓"}
+            {tone === "promo" ? "↑" : tone === "releg" ? "↓" : "·"}
           </span>
           <span
             className="text-[9px] font-bold tracking-[0.14em]"
             style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
           >
-            {label.toUpperCase()} {hint}
+            {label.toUpperCase()}
+            {hint ? ` ${hint}` : ""}
           </span>
         </div>
       )}
-      <ul className={label ? "pl-6" : ""}>
+      <div className="grid grid-cols-[2.25rem_1fr_3.5rem] px-2 py-1.5 pl-7 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#8a93a3]">
+        <span>#</span>
+        <span>Player</span>
+        <span className="text-right">{metric}</span>
+      </div>
+      <ul className="pl-5">
         {rows.map((row) => {
           const isYou = row.playerId === youId;
           const name = playerName(row.playerId);
           return (
             <li
               key={`${tone}-${row.playerId}`}
-              className={`grid grid-cols-[2.25rem_1fr_3.5rem] items-center px-2 py-2.5 ${
+              className={`grid grid-cols-[2.25rem_1fr_3.5rem] items-center px-2 py-2 ${
                 isYou ? "rounded-lg bg-[#2f6bff]/12" : ""
               }`}
             >

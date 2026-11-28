@@ -15,12 +15,11 @@ import {
   players,
   playersForComplex,
 } from "@/lib/seed";
-import { COMPLEX_LABELS } from "@/lib/types";
 
 const DecisionsPlayback = dynamic(() => import("./DecisionsPlayback"), {
   ssr: false,
   loading: () => (
-    <div className="flex h-[320px] w-full items-center justify-center rounded-2xl bg-[#071320] text-sm text-[#8ab0c4] sm:h-[420px] lg:h-[520px]">
+    <div className="flex h-[320px] w-full items-center justify-center rounded-2xl bg-[#071320] text-sm text-[#8ab0c4] sm:h-[420px] lg:h-[480px]">
       Loading decisions visual…
     </div>
   ),
@@ -40,6 +39,12 @@ function initials(name: string) {
   }
   return name.slice(0, 2).toUpperCase();
 }
+
+type StandingRow = {
+  playerId: string;
+  rank: number;
+  pts: number;
+};
 
 export default function DecisionsBoard() {
   const { complex } = useComplex();
@@ -87,7 +92,7 @@ export default function DecisionsBoard() {
 
   return (
     <div className="min-h-screen bg-transparent text-mets-navy">
-      <main className="relative z-10 mx-auto w-full max-w-[1600px] px-4 pb-16 pt-8 sm:px-6 lg:px-8 sm:pt-10">
+      <main className="relative z-10 mx-auto w-full max-w-[1600px] px-4 pb-10 pt-6 sm:px-6 lg:px-8 sm:pt-8">
         <Link
           href="/"
           className="text-sm font-medium text-mets-navy/55 transition-colors hover:text-mets-navy"
@@ -95,34 +100,26 @@ export default function DecisionsBoard() {
           ← Rookie Ball Competition Tracker
         </Link>
 
-        <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1.85fr)_minmax(280px,1fr)] lg:items-start lg:gap-6">
-          <section>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#2f6bff]">
-              Decisions · {COMPLEX_LABELS[complex]}
-            </p>
-            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[#142033] sm:text-4xl">
-              Go Zone Competition
-            </h1>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#5b6575]">
-              Swing in the green attack window. Take outside. Round one is Three
-              Ball; round two is Two Ball on the hitter&apos;s count.
-            </p>
+        <div className="mt-6 flex flex-col items-center text-center">
+          <h1 className="text-3xl font-semibold tracking-tight text-[#142033] sm:text-4xl">
+            Go Zone Competition
+          </h1>
+          <p className="mx-auto mt-2 max-w-2xl text-sm font-medium leading-relaxed text-[#5b6575]">
+            Swing in the green attack window. Take outside. Round one is Three
+            Ball; round two is Two Ball on the hitter&apos;s count.
+          </p>
 
-            <div className="mt-6">
-              <DecisionsPlayback />
-            </div>
-          </section>
+          <div className="mt-6 w-full max-w-5xl">
+            <DecisionsPlayback />
+          </div>
+        </div>
 
-          <aside className="rounded-2xl border border-[#002d72]/10 bg-white/90 p-4 shadow-sm backdrop-blur-sm sm:p-5">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6a7383]">
-                  Decisions Leaderboard
-                </p>
-                <p className="mt-1 text-sm text-[#5b6575]">
-                  Points from Go Zone swing / take decisions
-                </p>
-              </div>
+        <div className="mt-6">
+          <section className="w-full rounded-2xl border border-[#002d72]/10 bg-white/90 p-4 shadow-sm backdrop-blur-sm sm:p-5">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6a7383]">
+                Decisions
+              </p>
               <select
                 value={weekEnd}
                 onChange={(e) => setWeekEnd(e.target.value)}
@@ -136,13 +133,7 @@ export default function DecisionsBoard() {
               </select>
             </div>
 
-            <div className="mt-4 grid grid-cols-[2.25rem_1fr_3.5rem] px-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#8a93a3]">
-              <span>#</span>
-              <span>Player</span>
-              <span className="text-right">Pts</span>
-            </div>
-
-            <div className="mt-2 space-y-3">
+            <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-3">
               <ZoneBlock
                 label="Promotion"
                 hint="Top 20%"
@@ -150,21 +141,13 @@ export default function DecisionsBoard() {
                 rows={promotion}
                 youId={standings[youIndex]?.playerId}
               />
-
-              {aroundYou.length > 0 && (
-                <>
-                  <p className="px-2 text-center text-xs text-[#9aa3b2]">···</p>
-                  <ZoneBlock
-                    label=""
-                    hint=""
-                    tone="mid"
-                    rows={aroundYou}
-                    youId={standings[youIndex]?.playerId}
-                  />
-                </>
-              )}
-
-              <p className="px-2 text-center text-xs text-[#9aa3b2]">···</p>
+              <ZoneBlock
+                label="Around You"
+                hint=""
+                tone="mid"
+                rows={aroundYou}
+                youId={standings[youIndex]?.playerId}
+              />
               <ZoneBlock
                 label="Relegation"
                 hint="Bottom 20%"
@@ -173,7 +156,7 @@ export default function DecisionsBoard() {
                 youId={standings[youIndex]?.playerId}
               />
             </div>
-          </aside>
+          </section>
         </div>
       </main>
     </div>
@@ -190,7 +173,7 @@ function ZoneBlock({
   label: string;
   hint: string;
   tone: "promo" | "mid" | "releg";
-  rows: { playerId: string; rank: number; pts: number }[];
+  rows: StandingRow[];
   youId?: string;
 }) {
   const shell =
@@ -198,35 +181,45 @@ function ZoneBlock({
       ? "border-[#b7e0c4] bg-[#f2fbf5]"
       : tone === "releg"
         ? "border-[#f0c4c8] bg-[#fff5f5]"
-        : "border-transparent bg-transparent";
+        : "border-[#002d72]/08 bg-[#f7f9fc]";
 
   return (
-    <div className={`relative overflow-hidden rounded-xl border ${shell}`}>
+    <div className={`relative min-w-0 overflow-hidden rounded-xl border ${shell}`}>
       {label && (
         <div
           className={`absolute bottom-2 top-2 left-0 flex w-5 flex-col items-center justify-center gap-1 rounded-r-md py-2 text-white ${
-            tone === "promo" ? "bg-[#2f9d5b]" : "bg-[#d64545]"
+            tone === "promo"
+              ? "bg-[#2f9d5b]"
+              : tone === "releg"
+                ? "bg-[#d64545]"
+                : "bg-[#6a7383]"
           }`}
         >
           <span className="text-[10px] leading-none">
-            {tone === "promo" ? "↑" : "↓"}
+            {tone === "promo" ? "↑" : tone === "releg" ? "↓" : "·"}
           </span>
           <span
             className="text-[9px] font-bold tracking-[0.14em]"
             style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
           >
-            {label.toUpperCase()} {hint}
+            {label.toUpperCase()}
+            {hint ? ` ${hint}` : ""}
           </span>
         </div>
       )}
-      <ul className={label ? "pl-6" : ""}>
+      <div className="grid grid-cols-[2.25rem_1fr_3.5rem] px-2 py-1.5 pl-7 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#8a93a3]">
+        <span>#</span>
+        <span>Player</span>
+        <span className="text-right">Pts</span>
+      </div>
+      <ul className="pl-5">
         {rows.map((row) => {
           const isYou = row.playerId === youId;
           const name = playerName(row.playerId);
           return (
             <li
               key={`${tone}-${row.playerId}`}
-              className={`grid grid-cols-[2.25rem_1fr_3.5rem] items-center px-2 py-2.5 ${
+              className={`grid grid-cols-[2.25rem_1fr_3.5rem] items-center px-2 py-2 ${
                 isYou ? "rounded-lg bg-[#2f6bff]/12" : ""
               }`}
             >
