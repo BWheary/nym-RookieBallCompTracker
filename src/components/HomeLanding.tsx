@@ -7,8 +7,8 @@ import ComplexToggle from "@/components/ComplexToggle";
 export default function HomeLanding() {
   return (
     <div className="flex min-h-screen flex-col overflow-x-hidden bg-transparent text-mets-navy">
-      <main className="flex flex-1 flex-col items-center justify-center px-4 pb-20 pt-16 sm:px-6">
-        <div className="flex w-full max-w-5xl flex-col items-center text-center">
+      <main className="flex flex-1 flex-col items-center justify-center px-4 pb-20 pt-16 sm:px-6 lg:px-8">
+        <div className="flex w-full max-w-[1600px] flex-col items-center text-center">
           <Image
             src="/mets-ny-mark.png"
             alt="New York Mets"
