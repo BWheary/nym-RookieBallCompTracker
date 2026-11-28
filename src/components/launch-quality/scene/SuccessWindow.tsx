@@ -340,7 +340,7 @@ export default function SuccessWindow({
         </mesh>
       )}
 
-      {/* Opening: matching LF/RF frames — elevation rays, far arcs, far verticals */}
+      {/* Opening: slanted 8° / 32° trajectory rays + far arcs (not vertical poles) */}
       {instrLine > 0.02 && (
         <>
           <Line
@@ -390,22 +390,6 @@ export default function SuccessWindow({
             lineWidth={1.55}
             transparent
             opacity={0.78 * opacity * instrLine}
-          />
-          <Line
-            key={`${morphKey}-il`}
-            points={perimeter.leftFar}
-            color={PERIM_SIDE}
-            lineWidth={1.7}
-            transparent
-            opacity={0.88 * opacity * instrLine}
-          />
-          <Line
-            key={`${morphKey}-ir`}
-            points={perimeter.rightFar}
-            color={PERIM_SIDE}
-            lineWidth={1.7}
-            transparent
-            opacity={0.88 * opacity * instrLine}
           />
         </>
       )}
