@@ -360,14 +360,6 @@ export default function SuccessWindow({
             opacity={0.95 * opacity * instrLine}
           />
           <Line
-            key={`${morphKey}-ibl`}
-            points={perimeter.botLeft}
-            color={PERIM_BOT}
-            lineWidth={2.0}
-            transparent
-            opacity={0.92 * opacity * instrLine}
-          />
-          <Line
             key={`${morphKey}-ibr`}
             points={perimeter.botRight}
             color={PERIM_BOT}
