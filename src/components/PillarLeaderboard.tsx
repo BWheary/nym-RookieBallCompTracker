@@ -51,15 +51,15 @@ function VerticalZoneLabel({ zone }: { zone: ZoneId }) {
   const meta = ZONE_META[zone];
   return (
     <div
-      className="absolute bottom-1.5 top-1.5 left-0 z-[1] flex w-5 flex-col items-center"
+      className="absolute inset-y-0 left-0 z-[1] flex w-5 flex-col items-center py-1.5"
       aria-hidden
     >
       <span
-        className="w-[1.5px] flex-1 rounded-full"
+        className="w-[1.5px] min-h-0 flex-1 rounded-full"
         style={{ backgroundColor: meta.bar }}
       />
       <span
-        className="py-2 text-[11px] font-bold tracking-[0.16em] whitespace-nowrap"
+        className="shrink-0 py-2 text-[11px] font-bold tracking-[0.16em] whitespace-nowrap"
         style={{
           writingMode: "vertical-rl",
           transform: "rotate(180deg)",
@@ -69,7 +69,7 @@ function VerticalZoneLabel({ zone }: { zone: ZoneId }) {
         {meta.label}
       </span>
       <span
-        className="w-[1.5px] flex-1 rounded-full"
+        className="w-[1.5px] min-h-0 flex-1 rounded-full"
         style={{ backgroundColor: meta.bar }}
       />
     </div>
@@ -92,7 +92,7 @@ function ZoneColumn({
   const tint = ZONE_META[zone].tint;
 
   return (
-    <div className="relative min-w-0 flex-1">
+    <div className="relative flex h-full min-h-full min-w-0 flex-1 flex-col">
       <VerticalZoneLabel zone={zone} />
       <div className="grid grid-cols-[1.5rem_1.25rem_minmax(0,1fr)_2.5rem] items-center gap-x-1.5 px-2 py-1.5 pl-7 text-[9px] font-semibold uppercase tracking-[0.12em] text-[#8a93a3]">
         <span />
@@ -100,7 +100,7 @@ function ZoneColumn({
         <span>Player</span>
         <span className="text-right">{metricLabel}</span>
       </div>
-      <ul className="pl-6">
+      <ul className="min-h-0 flex-1 pl-6">
         {rows.map((row, idx) => {
           const name = displayName(row.playerId);
           const isYou = row.playerId === youId;
@@ -203,7 +203,7 @@ export default function PillarLeaderboard({
         </p>
       ) : (
         <div className="mt-3 overflow-hidden rounded-xl border border-[#002d72]/06">
-          <div className="grid grid-cols-1 md:grid-cols-3">
+          <div className="grid grid-cols-1 items-stretch md:grid-cols-3">
             {(
               [
                 ["promo", promotion],
@@ -215,8 +215,8 @@ export default function PillarLeaderboard({
                 key={zone}
                 className={
                   i < 2
-                    ? "border-b border-[#002d72]/06 md:border-b-0 md:border-r"
-                    : ""
+                    ? "flex min-h-0 border-b border-[#002d72]/06 md:border-b-0 md:border-r"
+                    : "flex min-h-0"
                 }
               >
                 <ZoneColumn
